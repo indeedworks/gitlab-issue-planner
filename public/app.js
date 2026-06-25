@@ -2,6 +2,7 @@ const table = document.querySelector(".issue-table");
 const toast = document.querySelector("#toast");
 const userMenuButton = document.querySelector(".user-menu-button");
 const userMenuPopover = document.querySelector(".user-menu-popover");
+const topbarFilterControls = document.querySelector(".topbar-filter-controls");
 let filterPopover;
 const activeFilters = new Map();
 
@@ -47,6 +48,12 @@ document.addEventListener("click", (event) => {
   if (!userMenuPopover || userMenuPopover.hidden) return;
   if (event.target.closest(".user-menu")) return;
   closeUserMenu();
+});
+
+topbarFilterControls?.addEventListener("change", (event) => {
+  if (event.target.matches("select")) {
+    topbarFilterControls.requestSubmit();
+  }
 });
 
 if (table) {

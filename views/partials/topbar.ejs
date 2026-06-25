@@ -8,8 +8,8 @@
     <% } %>
   </div>
   <% if (typeof project !== "undefined" && project) { %>
-    <form class="filters topbar-filters" method="get">
-      <label>
+    <form class="topbar-filter-controls" method="get">
+      <label class="topbar-filter">
         <span>里程碑</span>
         <select name="milestone">
           <option value="">全部</option>
@@ -18,7 +18,7 @@
           <% }) %>
         </select>
       </label>
-      <label>
+      <label class="topbar-filter">
         <span>优先级</span>
         <select name="priority">
           <option value="">全部</option>
@@ -27,18 +27,13 @@
           <% }) %>
         </select>
       </label>
-      <label class="wide">
-        <span>标题</span>
-        <input name="search" value="<%= filters.search %>" placeholder="输入 issues 标题关键词" />
-      </label>
-      <label>
+      <label class="topbar-filter">
         <span>排序</span>
         <select name="orderBy">
           <option value="iid" <%= filters.orderBy === "iid" ? "selected" : "" %>>issues 编号</option>
           <option value="due_date" <%= filters.orderBy === "due_date" ? "selected" : "" %>>截止日期</option>
         </select>
       </label>
-      <button type="submit">筛选</button>
     </form>
   <% } %>
   <div class="topbar-user">
