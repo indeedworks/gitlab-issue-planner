@@ -1,0 +1,47 @@
+# GitLab Issues 开发计划管理工具
+
+一个基于 Node.js + Express 的 GitLab 私服开发计划管理工具。用户通过 GitLab OAuth2 登录，选择项目后查看、筛选和维护 issues 开发计划。
+
+## 功能
+
+- GitLab OAuth2 登录
+- 选择 GitLab 项目
+- 按里程碑、优先级、issues 标题筛选
+- 按 issues 编号或截止日期排序
+- 将标签自动展开为表格列：
+  - `XXX：yyy` 显示为表头 `XXX`，单元格为 `yyy`
+  - `xxx` 显示为表头 `xxx`，单元格为 `是` 或空白
+- 根据截止日期和预估工时反推计划开始日期
+- 在列表中直接设置计划开始日期、截止日期、预估工时、负责人
+- 点击 issues 号码跳转到 GitLab issues 详情页
+- 不使用业务数据库
+
+## 运行
+
+```bash
+cp .env.example .env
+npm install
+npm run dev
+```
+
+然后打开 [http://localhost:3000](http://localhost:3000)。
+
+## GitLab OAuth 配置
+
+在 GitLab 管理界面创建 OAuth Application：
+
+- Redirect URI: `http://localhost:3000/auth/gitlab/callback`
+- Scopes: `read_user api`
+
+把 Client ID 和 Secret 写入 `.env`。
+
+## 数据保存说明
+
+工具自身不保存数据库。字段更新会写回 GitLab：
+
+- 计划开始日期：通过标签 `计划开始：YYYY-MM-DD` 保存
+- 截止日期：写入 issue `due_date`
+- 预估工时：写入 GitLab time tracking estimate
+- 负责人：写入 issue assignee
+
+如果计划开始日期为空，页面会根据 `截止日期 - 预估工时` 自动反推展示。

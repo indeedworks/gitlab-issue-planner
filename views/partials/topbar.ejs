@@ -1,0 +1,11 @@
+<header class="topbar">
+  <a class="brand" href="/">GitLab Plan</a>
+  <div class="topbar-user">
+    <% if (user) { %>
+      <span><%= user.name || user.username %></span>
+      <form method="post" action="/logout">
+        <button type="submit">退出</button>
+      </form>
+    <% } %>
+  </div>
+</header>

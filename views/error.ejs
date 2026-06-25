@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN">
+  <%- include("partials/head", { title }) %>
+  <body>
+    <main class="auth-shell">
+      <section class="auth-panel">
+        <p class="eyebrow">Error</p>
+        <h1>请求失败</h1>
+        <p class="muted"><%= error.message || "未知错误" %></p>
+        <a class="primary-action" href="/">返回首页</a>
+      </section>
+    </main>
+  </body>
+</html>

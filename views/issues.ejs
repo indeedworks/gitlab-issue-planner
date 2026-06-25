@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <%- include("partials/head", { title }) %>
+  <body>
+    <%- include("partials/topbar") %>
+    <main class="workspace">
+      <header class="workspace-header">
+        <div>
+          <a class="back-link" href="/">返回项目</a>
+          <h1><%= project.name_with_namespace %></h1>
+        </div>
+        <a class="secondary-action" href="<%= project.web_url %>" target="_blank" rel="noreferrer">打开 GitLab</a>
+      </header>
+
+      <form class="filters" method="get">
+        <label>
+          <span>里程碑</span>
+          <select name="milestone">
+            <option value="">全部</option>
+            <% milestones.forEach((milestone) => { %>
+              <option value="<%= milestone.title %>" <%= filters.milestone === milestone.title ? "selected" : "" %>><%= milestone.title %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>
+          <span>优先级</span>
+          <select name="priority">
+            <option value="">全部</option>
+            <% priorities.forEach((priority) => { %>
+              <option value="<%= priority %>" <%= filters.priority === priority ? "selected" : "" %>><%= priority %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label class="wide">
+          <span>标题</span>
+          <input name="search" value="<%= filters.search %>" placeholder="输入 issues 标题关键词" />
+        </label>
+        <label>
+          <span>排序</span>
+          <select name="orderBy">
+            <option value="iid" <%= filters.orderBy === "iid" ? "selected" : "" %>>issues 编号</option>
+            <option value="due_date" <%= filters.orderBy === "due_date" ? "selected" : "" %>>截止日期</option>
+          </select>
+        </label>
+        <button type="submit">筛选</button>
+      </form>
+
+      <section class="table-shell">
+        <table class="issue-table" data-project-id="<%= project.id %>">
+          <thead>
+            <tr>
+              <th>issues号</th>
+              <th class="title-col">功能描述</th>
+              <th>需求类型</th>
+              <th>项目</th>
+              <th>问题类型</th>
+              <th>问题状态</th>
+              <% dynamicLabelColumns.forEach((column) => { %>
+                <th><%= column.key %></th>
+              <% }) %>
+              <th>计划开始时间</th>
+              <th>计划完成时间</th>
+              <th>预估工时</th>
+              <th>里程碑</th>
+              <th>优先级</th>
+              <th>发现者</th>
+              <th>负责人</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% issues.forEach((issue) => {
+              const labels = issueLabelMap(issue.labels || []);
+              const planStart = getPlanStartLabel(issue.labels || []) || inferPlanStart(issue.due_date, issue.time_stats?.time_estimate);
+            %>
+              <tr data-issue-iid="<%= issue.iid %>">
+                <td><a class="issue-link" href="<%= issue.web_url %>" target="_blank" rel="noreferrer">#<%= issue.iid %></a></td>
+                <td class="title-col"><%= issue.title %></td>
+                <td><%= labelValue(issue.labels || [], "需求类型") %></td>
+                <td><%= labelValue(issue.labels || [], "项目") %></td>
+                <td><%= labelValue(issue.labels || [], "问题类型") %></td>
+                <td><%= labelValue(issue.labels || [], "问题状态") %></td>
+                <% dynamicLabelColumns.forEach((column) => { %>
+                  <td><%= (labels.get(column.key) || []).join("、") %></td>
+                <% }) %>
+                <td>
+                  <input class="cell-input" type="date" data-field="plan_start" value="<%= planStart %>" />
+                </td>
+                <td>
+                  <input class="cell-input" type="date" data-field="due_date" value="<%= issue.due_date || "" %>" />
+                </td>
+                <td>
+                  <input class="cell-input narrow" type="number" min="0" step="0.5" data-field="estimate_hours" value="<%= secondsToHours(issue.time_stats?.time_estimate) %>" />
+                </td>
+                <td><%= issue.milestone?.title || "" %></td>
+                <td><%= labelValue(issue.labels || [], "优先级") %></td>
+                <td><%= issue.author?.name || "" %></td>
+                <td>
+                  <select class="cell-select" data-field="assignee_id">
+                    <option value="">未分配</option>
+                    <% members.forEach((member) => { %>
+                      <option value="<%= member.id %>" <%= issue.assignees?.some((assignee) => assignee.id === member.id) ? "selected" : "" %>><%= member.name %></option>
+                    <% }) %>
+                  </select>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </section>
+      <div class="toast" id="toast" hidden></div>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

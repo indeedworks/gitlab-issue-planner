@@ -1,0 +1,201 @@
+import crypto from "node:crypto";
+import express from "express";
+import session from "express-session";
+import morgan from "morgan";
+import { createClient } from "redis";
+import { RedisStore } from "connect-redis";
+import { config, assertConfig } from "./config.js";
+import {
+  buildAuthorizeUrl,
+  exchangeCodeForToken,
+  getCurrentUser,
+  getIssue,
+  getProject,
+  listIssues,
+  listMilestones,
+  listProjectMembers,
+  listProjects,
+  setTimeEstimate,
+  updateIssue
+} from "./gitlab.js";
+import { buildLabelColumns, getPlanStartLabel, issueLabelMap, labelValue, setPlanStartLabel } from "./labels.js";
+import { hoursToGitLabDuration, inferPlanStart, secondsToHours } from "./dates.js";
+
+const app = express();
+const missingConfig = assertConfig();
+
+app.set("view engine", "ejs");
+app.set("views", new URL("../views", import.meta.url).pathname);
+app.use(express.static(new URL("../public", import.meta.url).pathname));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(morgan("dev"));
+
+let store;
+if (config.redisUrl) {
+  const redisClient = createClient({ url: config.redisUrl });
+  redisClient.connect().catch((error) => console.error("Redis connection failed", error));
+  store = new RedisStore({ client: redisClient });
+}
+
+app.use(
+  session({
+    store,
+    secret: config.sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax"
+    }
+  })
+);
+
+app.use((req, res, next) => {
+  res.locals.user = req.session.user;
+  res.locals.gitlabBaseUrl = config.gitlabBaseUrl;
+  res.locals.missingConfig = missingConfig;
+  next();
+});
+
+function requireAuth(req, res, next) {
+  if (!req.session.token) return res.redirect("/");
+  next();
+}
+
+function asyncRoute(handler) {
+  return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
+}
+
+app.get(
+  "/",
+  asyncRoute(async (req, res) => {
+    if (!req.session.token) {
+      return res.render("login", { title: "登录" });
+    }
+
+    const projects = await listProjects(req.session, req.query.search || "");
+    res.render("projects", {
+      title: "选择项目",
+      projects,
+      search: req.query.search || ""
+    });
+  })
+);
+
+app.get("/auth/gitlab", (req, res) => {
+  if (missingConfig.length) return res.redirect("/");
+  const state = crypto.randomBytes(16).toString("hex");
+  req.session.oauthState = state;
+  res.redirect(buildAuthorizeUrl(state));
+});
+
+app.get(
+  "/auth/gitlab/callback",
+  asyncRoute(async (req, res) => {
+    if (!req.query.state || req.query.state !== req.session.oauthState) {
+      return res.status(400).send("Invalid OAuth state");
+    }
+
+    const token = await exchangeCodeForToken(req.query.code);
+    req.session.token = token;
+    req.session.user = await getCurrentUser(req.session);
+    delete req.session.oauthState;
+    res.redirect("/");
+  })
+);
+
+app.post("/logout", (req, res) => {
+  req.session.destroy(() => res.redirect("/"));
+});
+
+app.get(
+  "/projects/:projectId",
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const filters = {
+      milestone: req.query.milestone || "",
+      priority: req.query.priority || "",
+      search: req.query.search || "",
+      orderBy: req.query.orderBy || "iid"
+    };
+
+    const [project, issues, members, milestones] = await Promise.all([
+      getProject(req.session, req.params.projectId),
+      listIssues(req.session, req.params.projectId, filters),
+      listProjectMembers(req.session, req.params.projectId),
+      listMilestones(req.session, req.params.projectId)
+    ]);
+
+    const fixedLabelColumns = ["需求类型", "项目", "问题类型", "问题状态", "优先级"];
+    const dynamicLabelColumns = buildLabelColumns(issues, fixedLabelColumns);
+    const priorities = [...new Set(issues.map((issue) => labelValue(issue.labels, "优先级")).filter(Boolean))];
+
+    res.render("issues", {
+      title: `${project.name} 开发计划`,
+      project,
+      issues,
+      members,
+      milestones,
+      filters,
+      priorities,
+      fixedLabelColumns,
+      dynamicLabelColumns,
+      issueLabelMap,
+      labelValue,
+      getPlanStartLabel,
+      inferPlanStart,
+      secondsToHours
+    });
+  })
+);
+
+app.patch(
+  "/api/projects/:projectId/issues/:issueIid",
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const { field, value } = req.body;
+    const projectId = req.params.projectId;
+    const issueIid = req.params.issueIid;
+
+    if (field === "plan_start") {
+      const issue = await getIssue(req.session, projectId, issueIid);
+      const labels = setPlanStartLabel(issue.labels || [], value);
+      const updated = await updateIssue(req.session, projectId, issueIid, { labels: labels.join(",") });
+      return res.json({ ok: true, issue: updated });
+    }
+
+    if (field === "due_date") {
+      const updated = await updateIssue(req.session, projectId, issueIid, { due_date: value || null });
+      return res.json({ ok: true, issue: updated });
+    }
+
+    if (field === "estimate_hours") {
+      const updated = await setTimeEstimate(req.session, projectId, issueIid, hoursToGitLabDuration(value));
+      return res.json({ ok: true, issue: updated });
+    }
+
+    if (field === "assignee_id") {
+      const assigneeIds = value ? [Number(value)] : [];
+      const updated = await updateIssue(req.session, projectId, issueIid, { assignee_ids: assigneeIds });
+      return res.json({ ok: true, issue: updated });
+    }
+
+    res.status(400).json({ ok: false, message: "Unsupported field" });
+  })
+);
+
+app.use((error, req, res, next) => {
+  console.error(error);
+  if (req.path.startsWith("/api/")) {
+    return res.status(error.status || 500).json({ ok: false, message: error.message || "Server error" });
+  }
+  res.status(error.status || 500).render("error", {
+    title: "出错了",
+    error
+  });
+});
+
+app.listen(config.port, () => {
+  console.log(`GitLab issues plan manager running at http://localhost:${config.port}`);
+});
