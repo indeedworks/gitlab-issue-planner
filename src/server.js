@@ -211,8 +211,13 @@ app.patch(
     }
 
     if (field === "estimate_duration" || field === "estimate_hours") {
-      const updated = await setTimeEstimate(req.session, projectId, issueIid, normalizeGitLabDuration(value));
-      return res.json({ ok: true, issue: updated });
+      await setTimeEstimate(req.session, projectId, issueIid, normalizeGitLabDuration(value));
+      const updated = await getIssue(req.session, projectId, issueIid);
+      return res.json({
+        ok: true,
+        issue: updated,
+        plan_start: inferPlanStart(updated.due_date, updated.time_stats?.time_estimate)
+      });
     }
 
     if (field === "assignee_id") {

@@ -253,7 +253,7 @@ if (table) {
         const dueDateInput = row.querySelector('[data-field="due_date"]');
         if (dueDateInput) dueDateInput.value = result.due_date;
       }
-      if (field === "due_date" && result.plan_start !== undefined) {
+      if ((field === "due_date" || field === "estimate_duration" || field === "estimate_hours") && result.plan_start !== undefined) {
         const planStartInput = row.querySelector('[data-field="plan_start"]');
         if (planStartInput) planStartInput.value = result.plan_start || "";
       }
