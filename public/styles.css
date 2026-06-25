@@ -482,7 +482,7 @@ select:focus {
 }
 
 .issue-id-col {
-  width: 86px;
+  width: 56px;
   white-space: nowrap;
 }
 
@@ -709,7 +709,7 @@ select.editable-cell:disabled {
 @media (max-width: 760px) {
   .page,
   .workspace {
-    padding: 10px;
+    padding: 6px 8px;
   }
 
   .page-heading {
@@ -728,21 +728,90 @@ select.editable-cell:disabled {
   }
 
   .topbar {
-    align-items: stretch;
-    flex-direction: column;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "main user"
+      "filters filters";
+    align-items: center;
+    justify-content: normal;
+    gap: 6px 8px;
+    padding: 6px 10px;
+  }
+
+  .topbar-main {
+    grid-area: main;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .brand {
+    font-size: 18px;
+  }
+
+  .topbar-divider {
+    height: 18px;
+  }
+
+  .back-link {
+    display: none;
+  }
+
+  .topbar-title {
+    max-width: none;
+    font-size: 15px;
   }
 
   .topbar-filter-controls {
+    grid-area: filters;
     min-width: 0;
     width: 100%;
-    flex-wrap: wrap;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .topbar-filter-controls::-webkit-scrollbar {
+    display: none;
   }
 
   .topbar-filter {
+    flex: 0 0 auto;
     width: auto;
+    min-height: 28px;
+  }
+
+  .topbar-filter-controls .topbar-filter select {
+    min-width: 94px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .topbar-filter-controls .topbar-filter select[name="orderBy"] {
+    min-width: 108px;
   }
 
   .topbar-user {
-    flex-wrap: wrap;
+    grid-area: user;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .compact-action {
+    min-height: 30px;
+    padding: 5px 8px;
+  }
+
+  .user-menu-button {
+    max-width: 74px;
+    min-height: 30px;
+    padding: 5px 0;
+  }
+
+  .table-shell {
+    height: calc(100% - 2vh);
   }
 }

@@ -59,6 +59,45 @@ topbarFilterControls?.addEventListener("change", (event) => {
 if (table) {
   const projectId = table.dataset.projectId;
   const filterButtons = [...table.querySelectorAll(".th-filter")];
+  const filterParamPrefix = "hf_";
+
+  function encodeFilterParam(key) {
+    return `${filterParamPrefix}${key}`;
+  }
+
+  function syncFiltersFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    filterButtons.forEach((button) => {
+      const key = button.dataset.labelFilter;
+      const values = params.getAll(encodeFilterParam(key)).flatMap((value) => value.split(","));
+      const selected = values.map((value) => value.trim()).filter(Boolean);
+      if (selected.length) activeFilters.set(key, new Set(selected));
+    });
+  }
+
+  function syncFiltersToUrl() {
+    const url = new URL(window.location.href);
+    [...url.searchParams.keys()].forEach((key) => {
+      if (key.startsWith(filterParamPrefix)) url.searchParams.delete(key);
+    });
+    activeFilters.forEach((selected, key) => {
+      if (selected.size) url.searchParams.set(encodeFilterParam(key), [...selected].join(","));
+    });
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  }
+
+  function appendHeaderFiltersToForm(form) {
+    form.querySelectorAll("[data-header-filter-hidden]").forEach((input) => input.remove());
+    activeFilters.forEach((selected, key) => {
+      if (!selected.size) return;
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = encodeFilterParam(key);
+      input.value = [...selected].join(",");
+      input.dataset.headerFilterHidden = "true";
+      form.append(input);
+    });
+  }
 
   function cellValues(cell) {
     const raw = (cell?.dataset.labelValue || cell?.textContent || "").trim();
@@ -149,6 +188,7 @@ if (table) {
       if (next.size) activeFilters.set(key, next);
       else activeFilters.delete(key);
       applyHeaderFilters();
+      syncFiltersToUrl();
     });
 
     filterPopover.addEventListener("click", (event) => {
@@ -156,6 +196,7 @@ if (table) {
       activeFilters.delete(key);
       closeFilterPopover();
       applyHeaderFilters();
+      syncFiltersToUrl();
     });
   }
 
@@ -174,6 +215,10 @@ if (table) {
   document.addEventListener("click", (event) => {
     if (!filterPopover || filterPopover.contains(event.target)) return;
     closeFilterPopover();
+  });
+
+  topbarFilterControls?.addEventListener("submit", () => {
+    appendHeaderFiltersToForm(topbarFilterControls);
   });
 
   table.addEventListener(
@@ -233,4 +278,7 @@ if (table) {
     },
     true
   );
+
+  syncFiltersFromUrl();
+  applyHeaderFilters();
 }
