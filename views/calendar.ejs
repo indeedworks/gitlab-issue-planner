@@ -24,8 +24,11 @@
 
           <% calendar.weeks.forEach((week) => { %>
             <div class="calendar-week" style="--lane-count: <%= week.laneCount %>;">
-              <% week.days.forEach((day) => { %>
-                <section class="calendar-day <%= day.inMonth ? "" : "outside-month" %> <%= day.isToday ? "today" : "" %> <%= day.isWorkday ? "" : "rest-day" %>">
+              <% week.days.forEach((day, dayIndex) => { %>
+                <section
+                  class="calendar-day <%= day.inMonth ? "" : "outside-month" %> <%= day.isToday ? "today" : "" %> <%= day.isWorkday ? "" : "rest-day" %>"
+                  style="grid-column: <%= dayIndex + 1 %>;"
+                >
                   <span><%= day.day %></span>
                   <% if (!day.isWorkday) { %><small>休</small><% } %>
                 </section>
