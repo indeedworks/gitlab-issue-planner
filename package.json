@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "service:start": "bash scripts/start-linux.sh",
+    "service:stop": "bash scripts/stop-linux.sh"
   },
   "dependencies": {
     "@kang8/chinese-holidays": "^1.0.1",

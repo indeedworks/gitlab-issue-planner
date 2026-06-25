@@ -26,6 +26,21 @@ npm run dev
 
 然后打开 [http://localhost:3000](http://localhost:3000)。
 
+## Linux 后台启动和停止
+
+```bash
+npm ci
+cp .env.example .env
+npm run service:start
+npm run service:stop
+```
+
+默认 PID 文件在 `run/app.pid`，日志文件在 `logs/app.log`。可以通过环境变量覆盖：
+
+```bash
+PID_FILE=/var/run/gitlab-plan.pid LOG_FILE=/var/log/gitlab-plan.log npm run service:start
+```
+
 ## GitLab OAuth 配置
 
 在 GitLab 管理界面创建 OAuth Application：
