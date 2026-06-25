@@ -42,9 +42,9 @@
   <div class="topbar-user">
     <% if (typeof project !== "undefined" && project) { %>
       <% if (typeof isCalendarMode !== "undefined" && isCalendarMode) { %>
-        <a class="secondary-action compact-action" href="/projects/<%= encodeURIComponent(project.id) %><%= currentQueryString %>">列表模式</a>
+        <a class="secondary-action compact-action" data-mode-link data-mode-base="/projects/<%= encodeURIComponent(project.id) %>" href="/projects/<%= encodeURIComponent(project.id) %><%= currentQueryString %>">列表模式</a>
       <% } else { %>
-        <a class="secondary-action compact-action" href="/projects/<%= encodeURIComponent(project.id) %>/calendar<%= currentQueryString %>">日历模式</a>
+        <a class="secondary-action compact-action" data-mode-link data-mode-base="/projects/<%= encodeURIComponent(project.id) %>/calendar" href="/projects/<%= encodeURIComponent(project.id) %>/calendar<%= currentQueryString %>">日历模式</a>
       <% } %>
       <a class="secondary-action compact-action" href="<%= project.web_url %>/-/issues/new" target="_blank" rel="noreferrer">新建</a>
     <% } %>

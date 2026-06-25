@@ -3,6 +3,7 @@ const toast = document.querySelector("#toast");
 const userMenuButton = document.querySelector(".user-menu-button");
 const userMenuPopover = document.querySelector(".user-menu-popover");
 const topbarFilterControls = document.querySelector(".topbar-filter-controls");
+const modeLinks = [...document.querySelectorAll("[data-mode-link]")];
 let filterPopover;
 const activeFilters = new Map();
 
@@ -60,6 +61,12 @@ topbarFilterControls?.addEventListener("change", (event) => {
   }
 });
 
+function updateModeLinks() {
+  modeLinks.forEach((link) => {
+    link.href = `${link.dataset.modeBase}${window.location.search}`;
+  });
+}
+
 if (table) {
   const projectId = table.dataset.projectId;
   const filterButtons = [...table.querySelectorAll(".th-filter")];
@@ -88,6 +95,7 @@ if (table) {
       if (selected.size) url.searchParams.set(encodeFilterParam(key), [...selected].join(","));
     });
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    updateModeLinks();
   }
 
   function appendHeaderFiltersToForm(form) {
@@ -288,4 +296,5 @@ if (table) {
 
   syncFiltersFromUrl();
   applyHeaderFilters();
+  updateModeLinks();
 }

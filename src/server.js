@@ -104,7 +104,7 @@ app.get(
         req.session.returnTo = safeReturnTo(req.query.returnTo);
         await saveSession(req);
       }
-      return res.render("login", { title: "登录" });
+      return res.render("login", { title: "登录", returnTo: req.session.returnTo || "" });
     }
 
     const projects = await listProjects(req.session, req.query.search || "");
@@ -119,7 +119,13 @@ app.get(
 app.get("/auth/gitlab", asyncRoute(async (req, res) => {
   if (missingConfig.length) return res.redirect("/");
   const state = crypto.randomBytes(16).toString("hex");
+  const returnTo = safeReturnTo(req.query.returnTo || req.session.returnTo || "/");
   req.session.oauthStates = [...(req.session.oauthStates || []).slice(-4), state];
+  req.session.oauthReturnTo = {
+    ...Object.fromEntries(Object.entries(req.session.oauthReturnTo || {}).slice(-4)),
+    [state]: returnTo
+  };
+  req.session.returnTo = returnTo;
   await saveSession(req);
   res.redirect(buildAuthorizeUrl(state));
 }));
@@ -141,7 +147,10 @@ app.get(
     req.session.token = token;
     req.session.user = await getCurrentUser(req.session);
     req.session.oauthStates = states.filter((_, index) => index !== stateIndex);
-    const returnTo = safeReturnTo(req.session.returnTo);
+    const returnTo = safeReturnTo(req.session.oauthReturnTo?.[req.query.state] || req.session.returnTo);
+    if (req.session.oauthReturnTo) {
+      delete req.session.oauthReturnTo[req.query.state];
+    }
     delete req.session.returnTo;
     await saveSession(req);
     res.redirect(returnTo);
