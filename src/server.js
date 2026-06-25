@@ -67,6 +67,15 @@ function asyncRoute(handler) {
   return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 }
 
+function saveSession(req) {
+  return new Promise((resolve, reject) => {
+    req.session.save((error) => {
+      if (error) reject(error);
+      else resolve();
+    });
+  });
+}
+
 app.get(
   "/",
   asyncRoute(async (req, res) => {
@@ -83,24 +92,32 @@ app.get(
   })
 );
 
-app.get("/auth/gitlab", (req, res) => {
+app.get("/auth/gitlab", asyncRoute(async (req, res) => {
   if (missingConfig.length) return res.redirect("/");
   const state = crypto.randomBytes(16).toString("hex");
-  req.session.oauthState = state;
+  req.session.oauthStates = [...(req.session.oauthStates || []).slice(-4), state];
+  await saveSession(req);
   res.redirect(buildAuthorizeUrl(state));
-});
+}));
 
 app.get(
   "/auth/gitlab/callback",
   asyncRoute(async (req, res) => {
-    if (!req.query.state || req.query.state !== req.session.oauthState) {
-      return res.status(400).send("Invalid OAuth state");
+    const states = req.session.oauthStates || [];
+    const stateIndex = states.indexOf(req.query.state);
+
+    if (!req.query.state || stateIndex < 0) {
+      if (req.session.token) return res.redirect("/");
+      const error = new Error("Invalid OAuth state. 请从首页重新点击 GitLab 登录。");
+      error.status = 400;
+      throw error;
     }
 
     const token = await exchangeCodeForToken(req.query.code);
     req.session.token = token;
     req.session.user = await getCurrentUser(req.session);
-    delete req.session.oauthState;
+    req.session.oauthStates = states.filter((_, index) => index !== stateIndex);
+    await saveSession(req);
     res.redirect("/");
   })
 );
