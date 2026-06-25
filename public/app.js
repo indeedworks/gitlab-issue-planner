@@ -1,7 +1,5 @@
 const table = document.querySelector(".issue-table");
 const toast = document.querySelector("#toast");
-const editModeToggle = document.querySelector("#editModeToggle");
-let editMode = false;
 let filterPopover;
 const activeFilters = new Map();
 
@@ -32,7 +30,6 @@ async function patchIssue(projectId, issueIid, field, value) {
 
 if (table) {
   const projectId = table.dataset.projectId;
-  const editableCells = [...table.querySelectorAll(".editable-cell")];
   const filterButtons = [...table.querySelectorAll(".th-filter")];
 
   function cellValues(cell) {
@@ -139,20 +136,6 @@ if (table) {
     control.closest("td")?.classList.toggle("editing-cell", enabled);
   }
 
-  function setEditMode(enabled) {
-    editMode = enabled;
-    editableCells.forEach((control) => setControlEditable(control, enabled));
-    table.classList.toggle("edit-mode", enabled);
-    if (editModeToggle) {
-      editModeToggle.textContent = enabled ? "关闭编辑" : "开启编辑";
-      editModeToggle.setAttribute("aria-pressed", String(enabled));
-    }
-  }
-
-  editModeToggle?.addEventListener("click", () => {
-    setEditMode(!editMode);
-  });
-
   filterButtons.forEach((button) => {
     button.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -168,7 +151,6 @@ if (table) {
   table.addEventListener(
     "pointerdown",
     (event) => {
-      if (editMode) return;
       const control = event.target.closest("td")?.querySelector(".editable-cell");
       if (!control) return;
       setControlEditable(control, true);
@@ -202,7 +184,7 @@ if (table) {
     } finally {
       target.classList.remove("saving");
       target.disabled = false;
-      if (!editMode) setControlEditable(target, false);
+      setControlEditable(target, false);
     }
   });
 
@@ -210,11 +192,9 @@ if (table) {
     "focusout",
     (event) => {
       const target = event.target;
-      if (editMode || !target.classList?.contains("editable-cell") || target.classList.contains("saving")) return;
+      if (!target.classList?.contains("editable-cell") || target.classList.contains("saving")) return;
       window.setTimeout(() => setControlEditable(target, false), 120);
     },
     true
   );
-
-  setEditMode(false);
 }
