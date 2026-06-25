@@ -507,6 +507,23 @@ select:focus {
   width: 112px;
 }
 
+.issue-table .assignee-col {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: white;
+  box-shadow: -8px 0 12px -12px rgba(16, 24, 40, 0.45);
+}
+
+.issue-table th.assignee-col {
+  z-index: 4;
+  background: #eef2f7;
+}
+
+.issue-table tr:hover td.assignee-col {
+  background: #f9fbff;
+}
+
 .wrap-cell {
   white-space: normal;
   overflow-wrap: anywhere;
