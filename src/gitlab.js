@@ -211,7 +211,7 @@ export async function listIssues(session, projectId, filters = {}) {
       search: filters.search,
       labels: filters.priority ? `优先级：${filters.priority}` : undefined,
       order_by: filters.orderBy === "due_date" ? "due_date" : "created_at",
-      sort: filters.sort || "asc",
+      sort: filters.orderBy === "due_date" ? "asc" : "desc",
       per_page: 100
     }
   });
@@ -222,7 +222,7 @@ export async function listIssues(session, projectId, filters = {}) {
       const bTime = b.due_date ? new Date(b.due_date).getTime() : Number.MAX_SAFE_INTEGER;
       return aTime - bTime || a.iid - b.iid;
     }
-    return a.iid - b.iid;
+    return b.iid - a.iid;
   });
 }
 
