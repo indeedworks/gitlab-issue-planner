@@ -39,9 +39,8 @@ npm run dev
 
 工具自身不保存数据库。字段更新会写回 GitLab：
 
-- 计划开始日期：通过标签 `计划开始：YYYY-MM-DD` 保存
 - 截止日期：写入 issue `due_date`
 - 预估工时：写入 GitLab time tracking estimate
 - 负责人：写入 issue assignee
 
-如果计划开始日期为空，页面会根据 `截止日期 - 预估工时` 自动反推展示。
+计划开始日期不会写入 GitLab 标签。页面会根据 `截止日期 - 预估工时` 自动反推展示，并在计算时跳过中国法定节假日和休息日；如果用户修改计划开始日期，系统会根据预估工时正推新的计划完成日期，并写入 GitLab `due_date`。

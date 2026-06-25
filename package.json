@@ -8,6 +8,7 @@
     "start": "node src/server.js"
   },
   "dependencies": {
+    "@kang8/chinese-holidays": "^1.0.1",
     "connect-redis": "^8.0.3",
     "dayjs": "^1.11.13",
     "dotenv": "^16.4.7",
@@ -16,6 +17,5 @@
     "express-session": "^1.18.1",
     "morgan": "^1.10.0",
     "redis": "^4.7.0"
-  },
-  "devDependencies": {}
+  }
 }

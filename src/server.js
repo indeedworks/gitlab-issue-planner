@@ -18,8 +18,8 @@ import {
   setTimeEstimate,
   updateIssue
 } from "./gitlab.js";
-import { buildLabelColumns, getPlanStartLabel, issueLabelMap, labelValue, setPlanStartLabel } from "./labels.js";
-import { inferPlanStart, normalizeGitLabDuration, secondsToDuration } from "./dates.js";
+import { buildLabelColumns, issueLabelMap, labelValue } from "./labels.js";
+import { inferDueDate, inferPlanStart, normalizeGitLabDuration, secondsToDuration } from "./dates.js";
 
 const app = express();
 const missingConfig = assertConfig();
@@ -180,7 +180,6 @@ app.get(
       dynamicLabelColumns,
       issueLabelMap,
       labelValue,
-      getPlanStartLabel,
       inferPlanStart,
       secondsToDuration
     });
@@ -197,14 +196,18 @@ app.patch(
 
     if (field === "plan_start") {
       const issue = await getIssue(req.session, projectId, issueIid);
-      const labels = setPlanStartLabel(issue.labels || [], value);
-      const updated = await updateIssue(req.session, projectId, issueIid, { labels: labels.join(",") });
-      return res.json({ ok: true, issue: updated });
+      const dueDate = value ? inferDueDate(value, issue.time_stats?.time_estimate) || value : null;
+      const updated = await updateIssue(req.session, projectId, issueIid, { due_date: dueDate });
+      return res.json({ ok: true, issue: updated, due_date: updated.due_date || dueDate });
     }
 
     if (field === "due_date") {
       const updated = await updateIssue(req.session, projectId, issueIid, { due_date: value || null });
-      return res.json({ ok: true, issue: updated });
+      return res.json({
+        ok: true,
+        issue: updated,
+        plan_start: inferPlanStart(updated.due_date, updated.time_stats?.time_estimate)
+      });
     }
 
     if (field === "estimate_duration" || field === "estimate_hours") {

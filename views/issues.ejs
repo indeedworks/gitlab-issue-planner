@@ -29,7 +29,7 @@
           <tbody>
             <% issues.forEach((issue) => {
               const labels = issueLabelMap(issue.labels || []);
-              const planStart = getPlanStartLabel(issue.labels || []) || inferPlanStart(issue.due_date, issue.time_stats?.time_estimate);
+              const planStart = inferPlanStart(issue.due_date, issue.time_stats?.time_estimate);
             %>
               <tr data-issue-iid="<%= issue.iid %>">
                 <td class="issue-id-col"><a class="issue-link" href="<%= issue.web_url %>" target="_blank" rel="noreferrer">#<%= issue.iid %></a></td>

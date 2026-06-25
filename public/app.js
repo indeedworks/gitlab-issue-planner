@@ -203,7 +203,15 @@ if (table) {
     target.disabled = true;
 
     try {
-      await patchIssue(projectId, issueIid, field, target.value);
+      const result = await patchIssue(projectId, issueIid, field, target.value);
+      if (field === "plan_start" && result.due_date) {
+        const dueDateInput = row.querySelector('[data-field="due_date"]');
+        if (dueDateInput) dueDateInput.value = result.due_date;
+      }
+      if (field === "due_date" && result.plan_start !== undefined) {
+        const planStartInput = row.querySelector('[data-field="plan_start"]');
+        if (planStartInput) planStartInput.value = result.plan_start || "";
+      }
       target.classList.remove("error");
       showToast("已更新");
     } catch (error) {
