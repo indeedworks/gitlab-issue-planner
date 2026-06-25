@@ -4,14 +4,6 @@
   <body>
     <%- include("partials/topbar") %>
     <main class="workspace">
-      <header class="workspace-header">
-        <div>
-          <a class="back-link" href="/">返回项目</a>
-          <h1><%= project.name_with_namespace %></h1>
-        </div>
-        <a class="secondary-action" href="<%= project.web_url %>" target="_blank" rel="noreferrer">打开 GitLab</a>
-      </header>
-
       <form class="filters" method="get">
         <label>
           <span>里程碑</span>
@@ -83,19 +75,19 @@
                   <td><%= (labels.get(column.key) || []).join("、") %></td>
                 <% }) %>
                 <td>
-                  <input class="cell-input" type="date" data-field="plan_start" value="<%= planStart %>" />
+                  <input class="cell-input editable-cell" type="date" data-field="plan_start" value="<%= planStart %>" disabled />
                 </td>
                 <td>
-                  <input class="cell-input" type="date" data-field="due_date" value="<%= issue.due_date || "" %>" />
+                  <input class="cell-input editable-cell" type="date" data-field="due_date" value="<%= issue.due_date || "" %>" disabled />
                 </td>
                 <td>
-                  <input class="cell-input narrow" type="number" min="0" step="0.5" data-field="estimate_hours" value="<%= secondsToHours(issue.time_stats?.time_estimate) %>" />
+                  <input class="cell-input compact-duration editable-cell" type="text" data-field="estimate_duration" value="<%= secondsToDuration(issue.time_stats?.time_estimate) %>" placeholder="8h" disabled />
                 </td>
                 <td><%= issue.milestone?.title || "" %></td>
                 <td><%= labelValue(issue.labels || [], "优先级") %></td>
                 <td><%= issue.author?.name || "" %></td>
                 <td>
-                  <select class="cell-select" data-field="assignee_id">
+                  <select class="cell-select editable-cell" data-field="assignee_id" disabled>
                     <option value="">未分配</option>
                     <% members.forEach((member) => { %>
                       <option value="<%= member.id %>" <%= issue.assignees?.some((assignee) => assignee.id === member.id) ? "selected" : "" %>><%= member.name %></option>

@@ -19,7 +19,7 @@ import {
   updateIssue
 } from "./gitlab.js";
 import { buildLabelColumns, getPlanStartLabel, issueLabelMap, labelValue, setPlanStartLabel } from "./labels.js";
-import { hoursToGitLabDuration, inferPlanStart, secondsToHours } from "./dates.js";
+import { inferPlanStart, normalizeGitLabDuration, secondsToDuration } from "./dates.js";
 
 const app = express();
 const missingConfig = assertConfig();
@@ -162,7 +162,7 @@ app.get(
       labelValue,
       getPlanStartLabel,
       inferPlanStart,
-      secondsToHours
+      secondsToDuration
     });
   })
 );
@@ -187,8 +187,8 @@ app.patch(
       return res.json({ ok: true, issue: updated });
     }
 
-    if (field === "estimate_hours") {
-      const updated = await setTimeEstimate(req.session, projectId, issueIid, hoursToGitLabDuration(value));
+    if (field === "estimate_duration" || field === "estimate_hours") {
+      const updated = await setTimeEstimate(req.session, projectId, issueIid, normalizeGitLabDuration(value));
       return res.json({ ok: true, issue: updated });
     }
 

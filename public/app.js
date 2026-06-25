@@ -1,5 +1,7 @@
 const table = document.querySelector(".issue-table");
 const toast = document.querySelector("#toast");
+const editModeToggle = document.querySelector("#editModeToggle");
+let editMode = false;
 
 function showToast(message, kind = "ok") {
   if (!toast) return;
@@ -28,6 +30,41 @@ async function patchIssue(projectId, issueIid, field, value) {
 
 if (table) {
   const projectId = table.dataset.projectId;
+  const editableCells = [...table.querySelectorAll(".editable-cell")];
+
+  function setControlEditable(control, enabled) {
+    control.disabled = !enabled;
+    control.closest("td")?.classList.toggle("editing-cell", enabled);
+  }
+
+  function setEditMode(enabled) {
+    editMode = enabled;
+    editableCells.forEach((control) => setControlEditable(control, enabled));
+    table.classList.toggle("edit-mode", enabled);
+    if (editModeToggle) {
+      editModeToggle.textContent = enabled ? "关闭编辑" : "开启编辑";
+      editModeToggle.setAttribute("aria-pressed", String(enabled));
+    }
+  }
+
+  editModeToggle?.addEventListener("click", () => {
+    setEditMode(!editMode);
+  });
+
+  table.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (editMode) return;
+      const control = event.target.closest("td")?.querySelector(".editable-cell");
+      if (!control) return;
+      setControlEditable(control, true);
+      window.setTimeout(() => {
+        control.focus();
+        if (control.tagName === "INPUT") control.showPicker?.();
+      }, 0);
+    },
+    true
+  );
 
   table.addEventListener("change", async (event) => {
     const target = event.target;
@@ -51,6 +88,19 @@ if (table) {
     } finally {
       target.classList.remove("saving");
       target.disabled = false;
+      if (!editMode) setControlEditable(target, false);
     }
   });
+
+  table.addEventListener(
+    "focusout",
+    (event) => {
+      const target = event.target;
+      if (editMode || !target.classList?.contains("editable-cell") || target.classList.contains("saving")) return;
+      window.setTimeout(() => setControlEditable(target, false), 120);
+    },
+    true
+  );
+
+  setEditMode(false);
 }
