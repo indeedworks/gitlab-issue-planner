@@ -23,7 +23,7 @@
           <% }) %>
 
           <% calendar.weeks.forEach((week) => { %>
-            <div class="calendar-week">
+            <div class="calendar-week" style="--lane-count: <%= week.laneCount %>;">
               <% week.days.forEach((day) => { %>
                 <section class="calendar-day <%= day.inMonth ? "" : "outside-month" %> <%= day.isToday ? "today" : "" %> <%= day.isWorkday ? "" : "rest-day" %>">
                   <span><%= day.day %></span>

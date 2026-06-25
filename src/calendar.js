@@ -98,7 +98,7 @@ function buildWeekSegments(days, scheduled) {
     });
   });
 
-  return { segments, hiddenCount };
+  return { segments, hiddenCount, laneCount: Math.max(1, Math.min(visibleLaneLimit, laneEnds.length)) };
 }
 
 export function buildCalendar(issues, month) {

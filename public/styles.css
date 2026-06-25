@@ -455,7 +455,7 @@ select:focus {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: white;
@@ -463,7 +463,7 @@ select:focus {
 
 .calendar-toolbar h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .calendar-toolbar span {
@@ -481,8 +481,8 @@ select:focus {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(150px, 1fr));
-  grid-template-rows: 32px repeat(6, minmax(0, 1fr));
-  overflow: hidden;
+  grid-template-rows: 32px repeat(6, minmax(102px, 1fr));
+  overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: white;
@@ -504,13 +504,15 @@ select:focus {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(7, minmax(150px, 1fr));
-  min-height: 0;
+  grid-template-rows: 100%;
+  min-height: calc(36px + var(--lane-count, 1) * 25px);
   overflow: hidden;
 }
 
 .calendar-day {
   min-width: 0;
   overflow: hidden;
+  grid-row: 1;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -544,7 +546,7 @@ select:focus {
   position: absolute;
   left: 0;
   right: 0;
-  top: 28px;
+  top: 30px;
   display: grid;
   grid-template-columns: repeat(7, minmax(150px, 1fr));
   pointer-events: none;
