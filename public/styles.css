@@ -481,7 +481,7 @@ select:focus {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(150px, 1fr));
-  grid-template-rows: 32px repeat(6, minmax(102px, 1fr));
+  grid-template-rows: 32px repeat(6, minmax(116px, 1fr));
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -504,21 +504,21 @@ select:focus {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(7, minmax(150px, 1fr));
-  grid-template-rows: 100%;
-  min-height: calc(36px + var(--lane-count, 1) * 25px);
-  overflow: hidden;
+  grid-template-rows: 28px repeat(3, 24px) minmax(8px, 1fr);
+  min-height: calc(42px + var(--lane-count, 1) * 24px);
+  overflow: visible;
+  border-bottom: 1px solid var(--line);
 }
 
 .calendar-day {
   min-width: 0;
   overflow: hidden;
-  grid-row: 1;
+  grid-row: 1 / -1;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   padding: 6px 7px;
   border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
   background: white;
   font-size: 12px;
   font-weight: 800;
@@ -543,12 +543,7 @@ select:focus {
 }
 
 .calendar-week-bars {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 30px;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(150px, 1fr));
+  display: contents;
   pointer-events: none;
 }
 
@@ -558,7 +553,8 @@ select:focus {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin: calc(var(--lane) * 25px) 3px 0;
+  align-self: center;
+  margin: 0 3px;
   padding: 3px 8px;
   pointer-events: auto;
   overflow: hidden;
@@ -593,9 +589,10 @@ select:focus {
 }
 
 .calendar-hidden-count {
-  position: absolute;
-  left: 7px;
-  bottom: 6px;
+  grid-column: 1 / -1;
+  justify-self: start;
+  align-self: center;
+  margin-left: 7px;
   padding: 2px 6px;
   border-radius: 999px;
   color: var(--muted);
@@ -1087,7 +1084,8 @@ select.editable-cell:disabled {
 
   .calendar-bar {
     height: 20px;
-    margin-top: calc(var(--lane) * 22px);
+    margin-top: 0;
+    margin-bottom: 0;
     padding: 3px 6px;
   }
 }

@@ -34,7 +34,7 @@
                 <% week.segments.forEach((segment) => { %>
                   <a
                     class="calendar-bar <%= segment.continuesBefore ? "continues-before" : "" %> <%= segment.continuesAfter ? "continues-after" : "" %>"
-                    style="grid-column: <%= segment.columnStart %> / <%= segment.columnEnd %>; --lane: <%= segment.lane %>;"
+                    style="grid-column: <%= segment.columnStart %> / <%= segment.columnEnd %>; grid-row: <%= segment.lane + 2 %>;"
                     href="<%= segment.item.webUrl %>"
                     target="_blank"
                     rel="noreferrer"
@@ -45,7 +45,7 @@
                   </a>
                 <% }) %>
                 <% if (week.hiddenCount) { %>
-                  <div class="calendar-hidden-count">+<%= week.hiddenCount %></div>
+                  <div class="calendar-hidden-count" style="grid-row: 5;">+<%= week.hiddenCount %></div>
                 <% } %>
               </div>
             </div>
