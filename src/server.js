@@ -232,6 +232,24 @@ app.patch(
 
 app.use((error, req, res, next) => {
   console.error(error);
+  if (error.code === "SESSION_EXPIRED") {
+    req.session.token = null;
+    req.session.user = null;
+    req.session.returnTo = safeReturnTo(req.originalUrl);
+
+    return req.session.save((saveError) => {
+      if (saveError) return next(saveError);
+      if (req.path.startsWith("/api/")) {
+        return res.status(401).json({
+          ok: false,
+          code: "SESSION_EXPIRED",
+          message: "登录已过期，请重新登录"
+        });
+      }
+      res.redirect(`/?returnTo=${encodeURIComponent(req.session.returnTo)}`);
+    });
+  }
+
   if (req.path.startsWith("/api/")) {
     return res.status(error.status || 500).json({ ok: false, message: error.message || "Server error" });
   }

@@ -25,6 +25,10 @@ async function patchIssue(projectId, issueIid, field, value) {
   });
 
   const result = await response.json();
+  if (response.status === 401 && result.code === "SESSION_EXPIRED") {
+    window.location.href = `/?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+    throw new Error(result.message || "登录已过期，请重新登录");
+  }
   if (!response.ok || !result.ok) {
     throw new Error(result.message || "更新失败");
   }

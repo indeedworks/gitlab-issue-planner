@@ -59,3 +59,5 @@ PID_FILE=/var/run/gitlab-plan.pid LOG_FILE=/var/log/gitlab-plan.log npm run serv
 - 负责人：写入 issue assignee
 
 计划开始日期不会写入 GitLab 标签。页面会根据 `截止日期 - 预估工时` 自动反推展示，并在计算时跳过中国法定节假日和休息日；如果用户修改计划开始日期，系统会根据预估工时正推新的计划完成日期，并写入 GitLab `due_date`。
+
+GitLab OAuth `access_token` 过期时，服务端会使用 `refresh_token` 自动刷新并重试原请求；如果刷新失败，用户会被带回登录页并保留原访问地址。

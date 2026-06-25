@@ -1,6 +1,8 @@
 import { URLSearchParams } from "node:url";
 import { config } from "./config.js";
 
+const tokenRefreshes = new WeakMap();
+
 function apiUrl(path, params = {}) {
   const url = new URL(`${config.gitlabBaseUrl}/api/v4${path}`);
   Object.entries(params).forEach(([key, value]) => {
@@ -24,6 +26,50 @@ async function parseResponse(response) {
   }
 
   return body;
+}
+
+function isExpiredTokenError(error) {
+  if (error.status !== 401) return false;
+  if (error.body?.error === "invalid_token") return true;
+  const description = error.body?.error_description || error.message || "";
+  return /token is expired|invalid_token/i.test(description);
+}
+
+function saveSession(session) {
+  return new Promise((resolve, reject) => {
+    if (typeof session.save !== "function") return resolve();
+    session.save((error) => {
+      if (error) reject(error);
+      else resolve();
+    });
+  });
+}
+
+function sessionExpiredError(cause) {
+  const error = new Error("GitLab session expired. Please sign in again.");
+  error.status = 401;
+  error.code = "SESSION_EXPIRED";
+  error.cause = cause;
+  return error;
+}
+
+async function refreshSessionToken(session) {
+  if (!session.token?.refresh_token) throw sessionExpiredError();
+
+  if (!tokenRefreshes.has(session)) {
+    const refreshPromise = (async () => {
+      const refreshed = await refreshAccessToken(session.token.refresh_token);
+      session.token = { ...session.token, ...refreshed };
+      await saveSession(session);
+      return session.token;
+    })().finally(() => {
+      tokenRefreshes.delete(session);
+    });
+
+    tokenRefreshes.set(session, refreshPromise);
+  }
+
+  return tokenRefreshes.get(session);
 }
 
 export function buildAuthorizeUrl(state) {
@@ -79,17 +125,35 @@ export async function gitlabRequest(session, path, options = {}) {
   }
 
   const url = path.startsWith("http") ? path : apiUrl(path, options.params);
-  const response = await fetch(url, {
+  const request = (accessToken) => fetch(url, {
     method: options.method || "GET",
     headers: {
-      authorization: `Bearer ${token}`,
+      authorization: `Bearer ${accessToken}`,
       ...(options.body ? { "content-type": "application/json" } : {}),
       ...(options.headers || {})
     },
     body: options.body ? JSON.stringify(options.body) : undefined
   });
 
-  return parseResponse(response);
+  try {
+    return await parseResponse(await request(token));
+  } catch (error) {
+    if (!isExpiredTokenError(error)) throw error;
+
+    if (session.token?.access_token && session.token.access_token !== token) {
+      return parseResponse(await request(session.token.access_token));
+    }
+
+    try {
+      await refreshSessionToken(session);
+    } catch (refreshError) {
+      session.token = null;
+      await saveSession(session).catch(() => {});
+      throw sessionExpiredError(refreshError);
+    }
+
+    return parseResponse(await request(session.token.access_token));
+  }
 }
 
 export async function getCurrentUser(session) {
