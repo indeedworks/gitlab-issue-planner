@@ -2,6 +2,8 @@ const table = document.querySelector(".issue-table");
 const toast = document.querySelector("#toast");
 const editModeToggle = document.querySelector("#editModeToggle");
 let editMode = false;
+let filterPopover;
+const activeFilters = new Map();
 
 function showToast(message, kind = "ok") {
   if (!toast) return;
@@ -31,6 +33,106 @@ async function patchIssue(projectId, issueIid, field, value) {
 if (table) {
   const projectId = table.dataset.projectId;
   const editableCells = [...table.querySelectorAll(".editable-cell")];
+  const filterButtons = [...table.querySelectorAll(".th-filter")];
+
+  function cellValues(cell) {
+    const raw = (cell?.dataset.labelValue || cell?.textContent || "").trim();
+    if (!raw) return [];
+    return raw
+      .split("、")
+      .map((value) => value.trim())
+      .filter(Boolean);
+  }
+
+  function columnIndexFor(button) {
+    return [...button.closest("tr").children].indexOf(button.closest("th"));
+  }
+
+  function updateFilterCounts() {
+    filterButtons.forEach((button) => {
+      const key = button.dataset.labelFilter;
+      const count = activeFilters.get(key)?.size || 0;
+      button.classList.toggle("active", count > 0);
+      button.querySelector(".filter-count").textContent = count ? String(count) : "";
+    });
+  }
+
+  function applyHeaderFilters() {
+    const rows = [...table.tBodies[0].rows];
+    rows.forEach((row) => {
+      const visible = filterButtons.every((button) => {
+        const selected = activeFilters.get(button.dataset.labelFilter);
+        if (!selected?.size) return true;
+        const values = cellValues(row.cells[columnIndexFor(button)]);
+        return values.some((value) => selected.has(value));
+      });
+      row.hidden = !visible;
+    });
+    updateFilterCounts();
+  }
+
+  function closeFilterPopover() {
+    filterPopover?.remove();
+    filterPopover = undefined;
+  }
+
+  function renderFilterPopover(button) {
+    closeFilterPopover();
+
+    const key = button.dataset.labelFilter;
+    const columnIndex = columnIndexFor(button);
+    const values = [...new Set([...table.tBodies[0].rows].flatMap((row) => cellValues(row.cells[columnIndex])))]
+      .sort((a, b) => a.localeCompare(b, "zh-Hans-CN"));
+    const selected = new Set(activeFilters.get(key) || []);
+
+    filterPopover = document.createElement("div");
+    filterPopover.className = "filter-popover";
+    filterPopover.innerHTML = `
+      <div class="filter-popover-title">${key}</div>
+      <div class="filter-options"></div>
+      <div class="filter-actions">
+        <button type="button" data-action="clear">清空</button>
+      </div>
+    `;
+
+    const options = filterPopover.querySelector(".filter-options");
+    if (!values.length) {
+      options.innerHTML = '<div class="empty-filter">暂无可筛选值</div>';
+    } else {
+      values.forEach((value) => {
+        const label = document.createElement("label");
+        label.className = "filter-option";
+        label.innerHTML = `<input type="checkbox" value=""><span></span>`;
+        const input = label.querySelector("input");
+        input.value = value;
+        input.checked = selected.has(value);
+        label.querySelector("span").textContent = value;
+        options.append(label);
+      });
+    }
+
+    document.body.append(filterPopover);
+    const rect = button.getBoundingClientRect();
+    filterPopover.style.left = `${Math.min(rect.left, window.innerWidth - filterPopover.offsetWidth - 12)}px`;
+    filterPopover.style.top = `${rect.bottom + 6}px`;
+
+    filterPopover.addEventListener("change", (event) => {
+      if (event.target.type !== "checkbox") return;
+      const next = new Set(
+        [...filterPopover.querySelectorAll('input[type="checkbox"]:checked')].map((input) => input.value)
+      );
+      if (next.size) activeFilters.set(key, next);
+      else activeFilters.delete(key);
+      applyHeaderFilters();
+    });
+
+    filterPopover.addEventListener("click", (event) => {
+      if (event.target.dataset.action !== "clear") return;
+      activeFilters.delete(key);
+      closeFilterPopover();
+      applyHeaderFilters();
+    });
+  }
 
   function setControlEditable(control, enabled) {
     control.disabled = !enabled;
@@ -49,6 +151,18 @@ if (table) {
 
   editModeToggle?.addEventListener("click", () => {
     setEditMode(!editMode);
+  });
+
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      renderFilterPopover(button);
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!filterPopover || filterPopover.contains(event.target)) return;
+    closeFilterPopover();
   });
 
   table.addEventListener(

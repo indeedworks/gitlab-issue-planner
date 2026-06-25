@@ -191,6 +191,10 @@ button[type="submit"]:hover {
   padding: 12px 14px;
 }
 
+.workspace {
+  padding-bottom: 88px;
+}
+
 .page-heading {
   display: flex;
   align-items: end;
@@ -279,6 +283,7 @@ select:focus {
 .table-shell {
   overflow: auto;
   max-height: calc(100vh - 112px);
+  margin-bottom: 72px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: white;
@@ -287,6 +292,7 @@ select:focus {
 .issue-table {
   width: 100%;
   min-width: 1500px;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 12px;
@@ -299,7 +305,9 @@ select:focus {
   padding: 5px 6px;
   text-align: left;
   vertical-align: middle;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .issue-table th {
@@ -309,6 +317,7 @@ select:focus {
   background: #eef2f7;
   color: #344054;
   font-weight: 750;
+  white-space: nowrap;
 }
 
 .issue-table tr:hover td {
@@ -316,12 +325,88 @@ select:focus {
 }
 
 .title-col {
-  min-width: 300px;
-  max-width: 480px;
+  width: 480px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.issue-id-col {
+  width: 86px;
+  white-space: nowrap;
+}
+
+.label-col {
+  width: 138px;
+}
+
+.date-col {
+  width: 150px;
+}
+
+.duration-col {
+  width: 90px;
+}
+
+.user-col,
+.assignee-col {
+  width: 148px;
+}
+
+.wrap-cell {
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
   line-height: 1.35;
+}
+
+.th-filter {
+  width: 100%;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.th-filter:hover {
+  color: var(--accent);
+  background: transparent;
+}
+
+.th-filter::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  opacity: 0.65;
+}
+
+.th-filter.active {
+  color: var(--accent);
+}
+
+.filter-count {
+  min-width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: white;
+  background: var(--accent);
+  font-size: 10px;
+}
+
+.filter-count:empty {
+  display: none;
 }
 
 .issue-link {
@@ -386,6 +471,81 @@ select.editable-cell:disabled {
 
 .toast.error {
   background: var(--danger);
+}
+
+.filter-popover {
+  position: fixed;
+  z-index: 100;
+  width: 230px;
+  max-height: min(360px, calc(100vh - 90px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.filter-popover-title {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.filter-options {
+  overflow: auto;
+  padding: 6px;
+}
+
+.filter-option {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: start;
+  gap: 8px;
+  padding: 7px 6px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.filter-option:hover {
+  background: #f4f7fb;
+}
+
+.filter-option input {
+  width: 14px;
+  min-width: 14px;
+  height: 14px;
+  margin: 1px 0 0;
+}
+
+.filter-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.filter-actions button {
+  min-height: 28px;
+  color: var(--text);
+  background: white;
+  border-color: var(--line);
+}
+
+.empty-filter {
+  padding: 12px 8px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 @media (max-width: 760px) {

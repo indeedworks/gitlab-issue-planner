@@ -41,22 +41,22 @@
         <table class="issue-table" data-project-id="<%= project.id %>">
           <thead>
             <tr>
-              <th>issues号</th>
+              <th class="issue-id-col">issues号</th>
               <th class="title-col">功能描述</th>
-              <th>需求类型</th>
-              <th>项目</th>
-              <th>问题类型</th>
-              <th>问题状态</th>
+              <th class="label-col"><button class="th-filter" type="button" data-label-filter="需求类型"><span>需求类型</span><span class="filter-count"></span></button></th>
+              <th class="label-col"><button class="th-filter" type="button" data-label-filter="项目"><span>项目</span><span class="filter-count"></span></button></th>
+              <th class="label-col"><button class="th-filter" type="button" data-label-filter="问题类型"><span>问题类型</span><span class="filter-count"></span></button></th>
+              <th class="label-col"><button class="th-filter" type="button" data-label-filter="问题状态"><span>问题状态</span><span class="filter-count"></span></button></th>
               <% dynamicLabelColumns.forEach((column) => { %>
-                <th><%= column.key %></th>
+                <th class="label-col"><button class="th-filter" type="button" data-label-filter="<%= column.key %>"><span><%= column.key %></span><span class="filter-count"></span></button></th>
               <% }) %>
-              <th>计划开始时间</th>
-              <th>计划完成时间</th>
-              <th>预估工时</th>
-              <th>里程碑</th>
-              <th>优先级</th>
-              <th>发现者</th>
-              <th>负责人</th>
+              <th class="date-col">计划开始时间</th>
+              <th class="date-col">计划完成时间</th>
+              <th class="duration-col">预估工时</th>
+              <th class="label-col">里程碑</th>
+              <th class="label-col"><button class="th-filter" type="button" data-label-filter="优先级"><span>优先级</span><span class="filter-count"></span></button></th>
+              <th class="user-col">发现者</th>
+              <th class="assignee-col">负责人</th>
             </tr>
           </thead>
           <tbody>
@@ -65,14 +65,14 @@
               const planStart = getPlanStartLabel(issue.labels || []) || inferPlanStart(issue.due_date, issue.time_stats?.time_estimate);
             %>
               <tr data-issue-iid="<%= issue.iid %>">
-                <td><a class="issue-link" href="<%= issue.web_url %>" target="_blank" rel="noreferrer">#<%= issue.iid %></a></td>
-                <td class="title-col"><%= issue.title %></td>
-                <td><%= labelValue(issue.labels || [], "需求类型") %></td>
-                <td><%= labelValue(issue.labels || [], "项目") %></td>
-                <td><%= labelValue(issue.labels || [], "问题类型") %></td>
-                <td><%= labelValue(issue.labels || [], "问题状态") %></td>
+                <td class="issue-id-col"><a class="issue-link" href="<%= issue.web_url %>" target="_blank" rel="noreferrer">#<%= issue.iid %></a></td>
+                <td class="title-col wrap-cell"><%= issue.title %></td>
+                <td class="label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "需求类型") %>"><%= labelValue(issue.labels || [], "需求类型") %></td>
+                <td class="label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "项目") %>"><%= labelValue(issue.labels || [], "项目") %></td>
+                <td class="label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "问题类型") %>"><%= labelValue(issue.labels || [], "问题类型") %></td>
+                <td class="label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "问题状态") %>"><%= labelValue(issue.labels || [], "问题状态") %></td>
                 <% dynamicLabelColumns.forEach((column) => { %>
-                  <td><%= (labels.get(column.key) || []).join("、") %></td>
+                  <td class="label-col wrap-cell" data-label-value="<%= (labels.get(column.key) || []).join("、") %>"><%= (labels.get(column.key) || []).join("、") %></td>
                 <% }) %>
                 <td>
                   <input class="cell-input editable-cell" type="date" data-field="plan_start" value="<%= planStart %>" disabled />
@@ -83,9 +83,9 @@
                 <td>
                   <input class="cell-input compact-duration editable-cell" type="text" data-field="estimate_duration" value="<%= secondsToDuration(issue.time_stats?.time_estimate) %>" placeholder="8h" disabled />
                 </td>
-                <td><%= issue.milestone?.title || "" %></td>
-                <td><%= labelValue(issue.labels || [], "优先级") %></td>
-                <td><%= issue.author?.name || "" %></td>
+                <td class="label-col wrap-cell"><%= issue.milestone?.title || "" %></td>
+                <td class="label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "优先级") %>"><%= labelValue(issue.labels || [], "优先级") %></td>
+                <td class="user-col wrap-cell"><%= issue.author?.name || "" %></td>
                 <td>
                   <select class="cell-select editable-cell" data-field="assignee_id" disabled>
                     <option value="">未分配</option>

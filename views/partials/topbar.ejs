@@ -10,6 +10,7 @@
   <div class="topbar-user">
     <% if (typeof project !== "undefined" && project) { %>
       <button class="toolbar-button" type="button" id="editModeToggle" aria-pressed="false">开启编辑</button>
+      <a class="secondary-action compact-action" href="<%= project.web_url %>/-/issues/new" target="_blank" rel="noreferrer">新建 issues</a>
       <a class="secondary-action compact-action" href="<%= project.web_url %>" target="_blank" rel="noreferrer">GitLab</a>
     <% } %>
     <% if (user) { %>
