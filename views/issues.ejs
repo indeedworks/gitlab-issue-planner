@@ -4,39 +4,6 @@
   <body>
     <%- include("partials/topbar") %>
     <main class="workspace">
-      <form class="filters" method="get">
-        <label>
-          <span>里程碑</span>
-          <select name="milestone">
-            <option value="">全部</option>
-            <% milestones.forEach((milestone) => { %>
-              <option value="<%= milestone.title %>" <%= filters.milestone === milestone.title ? "selected" : "" %>><%= milestone.title %></option>
-            <% }) %>
-          </select>
-        </label>
-        <label>
-          <span>优先级</span>
-          <select name="priority">
-            <option value="">全部</option>
-            <% priorities.forEach((priority) => { %>
-              <option value="<%= priority %>" <%= filters.priority === priority ? "selected" : "" %>><%= priority %></option>
-            <% }) %>
-          </select>
-        </label>
-        <label class="wide">
-          <span>标题</span>
-          <input name="search" value="<%= filters.search %>" placeholder="输入 issues 标题关键词" />
-        </label>
-        <label>
-          <span>排序</span>
-          <select name="orderBy">
-            <option value="iid" <%= filters.orderBy === "iid" ? "selected" : "" %>>issues 编号</option>
-            <option value="due_date" <%= filters.orderBy === "due_date" ? "selected" : "" %>>截止日期</option>
-          </select>
-        </label>
-        <button type="submit">筛选</button>
-      </form>
-
       <section class="table-shell">
         <table class="issue-table" data-project-id="<%= project.id %>">
           <thead>

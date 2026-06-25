@@ -58,13 +58,15 @@ app.use((req, res, next) => {
   next();
 });
 
-function requireAuth(req, res, next) {
-  if (!req.session.token) return res.redirect("/");
-  next();
-}
-
 function asyncRoute(handler) {
   return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
+}
+
+function safeReturnTo(value) {
+  if (typeof value !== "string") return "/";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/";
+  if (value.startsWith("/auth/")) return "/";
+  return value;
 }
 
 function saveSession(req) {
@@ -76,10 +78,26 @@ function saveSession(req) {
   });
 }
 
+function requireAuth(req, res, next) {
+  if (!req.session.token) {
+    const returnTo = safeReturnTo(req.originalUrl);
+    req.session.returnTo = returnTo;
+    return req.session.save((error) => {
+      if (error) return next(error);
+      res.redirect(`/?returnTo=${encodeURIComponent(returnTo)}`);
+    });
+  }
+  next();
+}
+
 app.get(
   "/",
   asyncRoute(async (req, res) => {
     if (!req.session.token) {
+      if (req.query.returnTo) {
+        req.session.returnTo = safeReturnTo(req.query.returnTo);
+        await saveSession(req);
+      }
       return res.render("login", { title: "登录" });
     }
 
@@ -117,8 +135,10 @@ app.get(
     req.session.token = token;
     req.session.user = await getCurrentUser(req.session);
     req.session.oauthStates = states.filter((_, index) => index !== stateIndex);
+    const returnTo = safeReturnTo(req.session.returnTo);
+    delete req.session.returnTo;
     await saveSession(req);
-    res.redirect("/");
+    res.redirect(returnTo);
   })
 );
 
