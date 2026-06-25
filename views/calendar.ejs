@@ -17,31 +17,38 @@
           </nav>
         </header>
 
-        <div class="calendar-grid">
+        <div class="calendar-board">
           <% ["周一", "周二", "周三", "周四", "周五", "周六", "周日"].forEach((weekday) => { %>
             <div class="calendar-weekday"><%= weekday %></div>
           <% }) %>
 
           <% calendar.weeks.forEach((week) => { %>
-            <% week.forEach((day) => { %>
-              <section class="calendar-day <%= day.inMonth ? "" : "outside-month" %> <%= day.isToday ? "today" : "" %> <%= day.isWorkday ? "" : "rest-day" %>">
-                <header>
+            <div class="calendar-week">
+              <% week.days.forEach((day) => { %>
+                <section class="calendar-day <%= day.inMonth ? "" : "outside-month" %> <%= day.isToday ? "today" : "" %> <%= day.isWorkday ? "" : "rest-day" %>">
                   <span><%= day.day %></span>
                   <% if (!day.isWorkday) { %><small>休</small><% } %>
-                </header>
-                <div class="calendar-items">
-                  <% day.items.slice(0, 5).forEach((item) => { %>
-                    <a class="calendar-item" href="<%= item.webUrl %>" target="_blank" rel="noreferrer" title="<%= item.title %>">
-                      <strong>#<%= item.iid %></strong>
-                      <span><%= item.title %></span>
-                    </a>
-                  <% }) %>
-                  <% if (day.items.length > 5) { %>
-                    <div class="calendar-more">+<%= day.items.length - 5 %></div>
-                  <% } %>
-                </div>
-              </section>
-            <% }) %>
+                </section>
+              <% }) %>
+              <div class="calendar-week-bars">
+                <% week.segments.forEach((segment) => { %>
+                  <a
+                    class="calendar-bar <%= segment.continuesBefore ? "continues-before" : "" %> <%= segment.continuesAfter ? "continues-after" : "" %>"
+                    style="grid-column: <%= segment.columnStart %> / <%= segment.columnEnd %>; --lane: <%= segment.lane %>;"
+                    href="<%= segment.item.webUrl %>"
+                    target="_blank"
+                    rel="noreferrer"
+                    title="#<%= segment.item.iid %> <%= segment.item.title %>"
+                  >
+                    <strong>#<%= segment.item.iid %></strong>
+                    <span><%= segment.item.title %></span>
+                  </a>
+                <% }) %>
+                <% if (week.hiddenCount) { %>
+                  <div class="calendar-hidden-count">+<%= week.hiddenCount %></div>
+                <% } %>
+              </div>
+            </div>
           <% }) %>
         </div>
 
