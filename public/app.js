@@ -92,6 +92,9 @@ if (table) {
 
   function appendHeaderFiltersToForm(form) {
     form.querySelectorAll("[data-header-filter-hidden]").forEach((input) => input.remove());
+    form.querySelectorAll('[data-preserved-query="true"]').forEach((input) => {
+      if (input.name.startsWith(filterParamPrefix)) input.remove();
+    });
     activeFilters.forEach((selected, key) => {
       if (!selected.size) return;
       const input = document.createElement("input");

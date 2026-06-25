@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <%- include("partials/head", { title }) %>
+  <body>
+    <%- include("partials/topbar") %>
+    <main class="workspace calendar-workspace">
+      <section class="calendar-shell">
+        <header class="calendar-toolbar">
+          <div>
+            <h1><%= calendar.title %></h1>
+            <span><%= issues.length %> 个 issues</span>
+          </div>
+          <nav class="calendar-nav">
+            <a class="secondary-action compact-action" href="<%= previousMonthUrl %>">上一月</a>
+            <a class="secondary-action compact-action" href="<%= listUrl %>">列表模式</a>
+            <a class="secondary-action compact-action" href="<%= nextMonthUrl %>">下一月</a>
+          </nav>
+        </header>
+
+        <div class="calendar-grid">
+          <% ["周一", "周二", "周三", "周四", "周五", "周六", "周日"].forEach((weekday) => { %>
+            <div class="calendar-weekday"><%= weekday %></div>
+          <% }) %>
+
+          <% calendar.weeks.forEach((week) => { %>
+            <% week.forEach((day) => { %>
+              <section class="calendar-day <%= day.inMonth ? "" : "outside-month" %> <%= day.isToday ? "today" : "" %> <%= day.isWorkday ? "" : "rest-day" %>">
+                <header>
+                  <span><%= day.day %></span>
+                  <% if (!day.isWorkday) { %><small>休</small><% } %>
+                </header>
+                <div class="calendar-items">
+                  <% day.items.slice(0, 5).forEach((item) => { %>
+                    <a class="calendar-item" href="<%= item.webUrl %>" target="_blank" rel="noreferrer" title="<%= item.title %>">
+                      <strong>#<%= item.iid %></strong>
+                      <span><%= item.title %></span>
+                    </a>
+                  <% }) %>
+                  <% if (day.items.length > 5) { %>
+                    <div class="calendar-more">+<%= day.items.length - 5 %></div>
+                  <% } %>
+                </div>
+              </section>
+            <% }) %>
+          <% }) %>
+        </div>
+
+        <% if (calendar.unscheduled.length) { %>
+          <section class="unscheduled-issues">
+            <h2>未设置截止日期</h2>
+            <div>
+              <% calendar.unscheduled.forEach((item) => { %>
+                <a href="<%= item.webUrl %>" target="_blank" rel="noreferrer">#<%= item.iid %> <%= item.title %></a>
+              <% }) %>
+            </div>
+          </section>
+        <% } %>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

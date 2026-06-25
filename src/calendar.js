@@ -1,0 +1,101 @@
+import dayjs from "dayjs";
+import { inferPlanStart, isWorkday, secondsToDuration } from "./dates.js";
+import { issueLabelMap, labelValue } from "./labels.js";
+
+export function issueFilterValues(issue, key) {
+  if (key === "里程碑") return issue.milestone?.title ? [issue.milestone.title] : [];
+  if (key === "发现者") return issue.author?.name ? [issue.author.name] : [];
+  if (key === "负责人") {
+    const assignees = (issue.assignees || []).map((assignee) => assignee.name).filter(Boolean);
+    return assignees.length ? assignees : ["未分配"];
+  }
+
+  const values = issueLabelMap(issue.labels || []).get(key) || [];
+  return values.filter(Boolean);
+}
+
+export function headerFiltersFromQuery(query) {
+  const filters = new Map();
+
+  Object.entries(query).forEach(([key, value]) => {
+    if (!key.startsWith("hf_")) return;
+    const labelKey = key.slice(3);
+    const rawValues = Array.isArray(value) ? value : [value];
+    const selected = rawValues
+      .flatMap((item) => String(item || "").split(","))
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    if (selected.length) filters.set(labelKey, new Set(selected));
+  });
+
+  return filters;
+}
+
+export function applyHeaderFilters(issues, filters) {
+  if (!filters.size) return issues;
+
+  return issues.filter((issue) => {
+    for (const [key, selected] of filters.entries()) {
+      const values = issueFilterValues(issue, key);
+      if (!values.some((value) => selected.has(value))) return false;
+    }
+    return true;
+  });
+}
+
+function issueCalendarItem(issue) {
+  const dueDate = issue.due_date || "";
+  const startDate = inferPlanStart(dueDate, issue.time_stats?.time_estimate) || dueDate;
+
+  return {
+    iid: issue.iid,
+    title: issue.title,
+    webUrl: issue.web_url,
+    startDate,
+    dueDate,
+    milestone: issue.milestone?.title || "",
+    priority: labelValue(issue.labels || [], "优先级"),
+    assignees: (issue.assignees || []).map((assignee) => assignee.name).join("、") || "未分配",
+    estimate: secondsToDuration(issue.time_stats?.time_estimate)
+  };
+}
+
+export function buildCalendar(issues, month) {
+  const monthStart = dayjs(`${month}-01`);
+  const firstDayOffset = (monthStart.day() + 6) % 7;
+  let cursor = monthStart.subtract(firstDayOffset, "day");
+  const monthEnd = monthStart.endOf("month");
+  const scheduled = issues.filter((issue) => issue.due_date).map(issueCalendarItem);
+  const unscheduled = issues.filter((issue) => !issue.due_date).map(issueCalendarItem);
+  const weeks = [];
+
+  for (let weekIndex = 0; weekIndex < 6; weekIndex += 1) {
+    const days = [];
+
+    for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
+      const date = cursor.format("YYYY-MM-DD");
+      days.push({
+        date,
+        day: cursor.date(),
+        inMonth: cursor.month() === monthStart.month(),
+        isToday: date === dayjs().format("YYYY-MM-DD"),
+        isWorkday: isWorkday(date),
+        items: scheduled.filter((item) => item.startDate <= date && item.dueDate >= date)
+      });
+      cursor = cursor.add(1, "day");
+    }
+
+    weeks.push(days);
+    if (cursor.isAfter(monthEnd) && cursor.day() === 1) break;
+  }
+
+  return {
+    month,
+    title: monthStart.format("YYYY年MM月"),
+    previousMonth: monthStart.subtract(1, "month").format("YYYY-MM"),
+    nextMonth: monthStart.add(1, "month").format("YYYY-MM"),
+    weeks,
+    unscheduled
+  };
+}

@@ -20,6 +20,7 @@ import {
 } from "./gitlab.js";
 import { buildLabelColumns, issueLabelMap, labelValue } from "./labels.js";
 import { inferDueDate, inferPlanStart, normalizeGitLabDuration, secondsToDuration } from "./dates.js";
+import { applyHeaderFilters, buildCalendar, headerFiltersFromQuery } from "./calendar.js";
 
 const app = express();
 const missingConfig = assertConfig();
@@ -55,6 +56,11 @@ app.use((req, res, next) => {
   res.locals.user = req.session.user;
   res.locals.gitlabBaseUrl = config.gitlabBaseUrl;
   res.locals.missingConfig = missingConfig;
+  res.locals.currentQueryString = req.url.includes("?") ? `?${req.url.split("?")[1]}` : "";
+  res.locals.isCalendarMode = req.path.endsWith("/calendar");
+  res.locals.preservedTopbarParams = Object.entries(req.query)
+    .filter(([key]) => !["milestone", "priority", "orderBy"].includes(key))
+    .flatMap(([key, value]) => (Array.isArray(value) ? value : [value]).map((item) => [key, item]));
   next();
 });
 
@@ -146,38 +152,83 @@ app.post("/logout", (req, res) => {
   req.session.destroy(() => res.redirect("/"));
 });
 
+function projectFilters(query) {
+  return {
+    milestone: query.milestone || "",
+    priority: query.priority || "",
+    search: query.search || "",
+    orderBy: query.orderBy || "iid"
+  };
+}
+
+async function projectPlanData(req) {
+  const filters = projectFilters(req.query);
+  const [project, issues, members, milestones] = await Promise.all([
+    getProject(req.session, req.params.projectId),
+    listIssues(req.session, req.params.projectId, filters),
+    listProjectMembers(req.session, req.params.projectId),
+    listMilestones(req.session, req.params.projectId)
+  ]);
+
+  const fixedLabelColumns = ["需求类型", "项目", "问题类型", "问题状态", "优先级"];
+  const dynamicLabelColumns = buildLabelColumns(issues, fixedLabelColumns);
+  const priorities = [...new Set(issues.map((issue) => labelValue(issue.labels, "优先级")).filter(Boolean))];
+  const headerFilters = headerFiltersFromQuery(req.query);
+
+  return {
+    project,
+    issues,
+    filteredIssues: applyHeaderFilters(issues, headerFilters),
+    members,
+    milestones,
+    filters,
+    priorities,
+    fixedLabelColumns,
+    dynamicLabelColumns
+  };
+}
+
+function queryWith(updates, req) {
+  const params = new URLSearchParams(req.query);
+  Object.entries(updates).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === "") params.delete(key);
+    else params.set(key, value);
+  });
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+app.get(
+  "/projects/:projectId/calendar",
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const data = await projectPlanData(req);
+    const requestedMonth = String(req.query.month || "");
+    const month = /^\d{4}-\d{2}$/.test(requestedMonth) ? requestedMonth : new Date().toISOString().slice(0, 7);
+    const calendar = buildCalendar(data.filteredIssues, month);
+
+    res.render("calendar", {
+      title: `${data.project.name} 日历模式`,
+      ...data,
+      issues: data.filteredIssues,
+      calendar,
+      previousMonthUrl: `/projects/${encodeURIComponent(req.params.projectId)}/calendar${queryWith({ month: calendar.previousMonth }, req)}`,
+      nextMonthUrl: `/projects/${encodeURIComponent(req.params.projectId)}/calendar${queryWith({ month: calendar.nextMonth }, req)}`,
+      listUrl: `/projects/${encodeURIComponent(req.params.projectId)}${queryWith({}, req)}`
+    });
+  })
+);
+
 app.get(
   "/projects/:projectId",
   requireAuth,
   asyncRoute(async (req, res) => {
-    const filters = {
-      milestone: req.query.milestone || "",
-      priority: req.query.priority || "",
-      search: req.query.search || "",
-      orderBy: req.query.orderBy || "iid"
-    };
-
-    const [project, issues, members, milestones] = await Promise.all([
-      getProject(req.session, req.params.projectId),
-      listIssues(req.session, req.params.projectId, filters),
-      listProjectMembers(req.session, req.params.projectId),
-      listMilestones(req.session, req.params.projectId)
-    ]);
-
-    const fixedLabelColumns = ["需求类型", "项目", "问题类型", "问题状态", "优先级"];
-    const dynamicLabelColumns = buildLabelColumns(issues, fixedLabelColumns);
-    const priorities = [...new Set(issues.map((issue) => labelValue(issue.labels, "优先级")).filter(Boolean))];
+    const data = await projectPlanData(req);
 
     res.render("issues", {
-      title: `${project.name} 开发计划`,
-      project,
-      issues,
-      members,
-      milestones,
-      filters,
-      priorities,
-      fixedLabelColumns,
-      dynamicLabelColumns,
+      title: `${data.project.name} 开发计划`,
+      ...data,
+      issues: data.issues,
       issueLabelMap,
       labelValue,
       inferPlanStart,
