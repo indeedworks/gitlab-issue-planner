@@ -4,7 +4,7 @@
     <% if (typeof project !== "undefined" && project) { %>
       <span class="topbar-divider"></span>
       <a class="back-link" href="/">项目</a>
-      <strong class="topbar-title"><%= project.name_with_namespace %></strong>
+      <a class="topbar-title" href="<%= project.web_url %>" target="_blank" rel="noreferrer"><%= project.name_with_namespace %></a>
     <% } %>
   </div>
   <% if (typeof project !== "undefined" && project) { %>
@@ -43,14 +43,19 @@
   <% } %>
   <div class="topbar-user">
     <% if (typeof project !== "undefined" && project) { %>
-      <a class="secondary-action compact-action" href="<%= project.web_url %>/-/issues/new" target="_blank" rel="noreferrer">新建 issues</a>
-      <a class="secondary-action compact-action" href="<%= project.web_url %>" target="_blank" rel="noreferrer">GitLab</a>
+      <a class="secondary-action compact-action" href="<%= project.web_url %>/-/issues/new" target="_blank" rel="noreferrer">新建</a>
     <% } %>
     <% if (user) { %>
-      <span><%= user.name || user.username %></span>
-      <form method="post" action="/logout">
-        <button type="submit">退出</button>
-      </form>
+      <div class="user-menu">
+        <button class="user-menu-button" type="button" aria-expanded="false" aria-haspopup="menu">
+          <span><%= user.name || user.username %></span>
+        </button>
+        <div class="user-menu-popover" role="menu" hidden>
+          <form method="post" action="/logout">
+            <button type="submit" role="menuitem">退出</button>
+          </form>
+        </div>
+      </div>
     <% } %>
   </div>
 </header>

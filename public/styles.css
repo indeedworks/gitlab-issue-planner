@@ -129,7 +129,7 @@ button[type="submit"]:hover {
 }
 
 .topbar {
-  min-height: 48px;
+  min-height: 54px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -168,12 +168,19 @@ button[type="submit"]:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
+  color: var(--text);
+  font-weight: 800;
+}
+
+.topbar-title:hover {
+  color: var(--accent);
 }
 
 .topbar-filters {
   flex: 1 1 720px;
   min-width: 420px;
   justify-content: flex-start;
+  overflow: hidden;
 }
 
 .topbar-user {
@@ -196,17 +203,76 @@ button[type="submit"]:hover {
   border-color: var(--line);
 }
 
-.toolbar-button[aria-pressed="true"] {
-  color: white;
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
 .compact-action {
   min-height: 32px;
   display: inline-flex;
   align-items: center;
   padding: 6px 10px;
+}
+
+.user-menu {
+  position: relative;
+}
+
+.user-menu-button {
+  max-width: 110px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  background: transparent !important;
+  border-color: transparent !important;
+  padding: 6px 4px;
+}
+
+.user-menu-button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-button::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  opacity: 0.65;
+}
+
+.user-menu-button:hover,
+.user-menu-button[aria-expanded="true"] {
+  color: var(--text);
+}
+
+.user-menu-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 80;
+  min-width: 118px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.user-menu-popover button {
+  width: 100%;
+  min-height: 30px;
+  justify-content: flex-start;
+  color: var(--text);
+  background: transparent;
+  border-color: transparent;
+  text-align: left;
+  font-size: 12px;
+}
+
+.user-menu-popover button:hover {
+  background: #f4f7fb;
 }
 
 .page,
@@ -235,19 +301,24 @@ button[type="submit"]:hover {
 }
 
 .filters {
-  background: white;
-  border: 1px solid var(--line);
+  background: #f8fafc;
+  border: 1px solid #d8e0eb;
   border-radius: 8px;
-  padding: 6px;
+  padding: 5px;
   margin: 0;
 }
 
 label {
+  min-height: 34px;
   display: grid;
-  grid-template-columns: auto minmax(110px, 1fr);
+  grid-template-columns: auto minmax(96px, 1fr);
   align-items: center;
-  gap: 6px;
-  color: var(--muted);
+  gap: 7px;
+  padding: 0 8px;
+  border: 1px solid #dbe3ee;
+  border-radius: 7px;
+  color: #526174;
+  background: white;
   font-size: 12px;
   font-weight: 650;
 }
@@ -259,19 +330,25 @@ label.wide {
 
 input,
 select {
-  height: 32px;
-  min-width: 130px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  padding: 5px 8px;
+  height: 26px;
+  min-width: 108px;
+  border: 0;
+  border-radius: 4px;
+  padding: 3px 4px;
   color: var(--text);
-  background: white;
+  background: transparent;
+  font-weight: 650;
 }
 
 input:focus,
 select:focus {
-  outline: 2px solid rgba(37, 99, 235, 0.18);
-  border-color: var(--accent);
+  outline: 2px solid rgba(37, 99, 235, 0.14);
+}
+
+.filters button[type="submit"] {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 7px;
 }
 
 .project-grid {
@@ -532,8 +609,11 @@ select.editable-cell:disabled {
   align-items: start;
   gap: 8px;
   padding: 7px 6px;
+  min-height: auto;
+  border: 0;
   border-radius: 6px;
   color: var(--text);
+  background: transparent;
   font-size: 12px;
   font-weight: 500;
 }
@@ -546,6 +626,7 @@ select.editable-cell:disabled {
   width: 14px;
   min-width: 14px;
   height: 14px;
+  padding: 0;
   margin: 1px 0 0;
 }
 
@@ -567,6 +648,7 @@ select.editable-cell:disabled {
   color: var(--text);
   background: white;
   border-color: var(--line);
+  font-size: 12px;
 }
 
 .empty-filter {
@@ -608,6 +690,10 @@ select.editable-cell:disabled {
   .topbar-filters {
     min-width: 0;
     width: 100%;
+  }
+
+  .topbar-filters button[type="submit"] {
+    width: auto;
   }
 
   .topbar-user {

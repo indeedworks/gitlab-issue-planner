@@ -1,5 +1,7 @@
 const table = document.querySelector(".issue-table");
 const toast = document.querySelector("#toast");
+const userMenuButton = document.querySelector(".user-menu-button");
+const userMenuPopover = document.querySelector(".user-menu-popover");
 let filterPopover;
 const activeFilters = new Map();
 
@@ -27,6 +29,25 @@ async function patchIssue(projectId, issueIid, field, value) {
   }
   return result;
 }
+
+function closeUserMenu() {
+  if (!userMenuButton || !userMenuPopover) return;
+  userMenuButton.setAttribute("aria-expanded", "false");
+  userMenuPopover.hidden = true;
+}
+
+userMenuButton?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const expanded = userMenuButton.getAttribute("aria-expanded") === "true";
+  userMenuButton.setAttribute("aria-expanded", String(!expanded));
+  userMenuPopover.hidden = expanded;
+});
+
+document.addEventListener("click", (event) => {
+  if (!userMenuPopover || userMenuPopover.hidden) return;
+  if (event.target.closest(".user-menu")) return;
+  closeUserMenu();
+});
 
 if (table) {
   const projectId = table.dataset.projectId;
