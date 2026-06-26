@@ -49,8 +49,8 @@
                 <td class="label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "项目") %>"><%= labelValue(issue.labels || [], "项目") %></td>
                 <td class="label-col issue-type-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "问题类型") %>"><%= labelValue(issue.labels || [], "问题类型") %></td>
                 <td class="label-col compact-label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "问题状态") %>">
-                  <select class="cell-select issue-status-select editable-cell" data-field="issue_status" disabled>
-                    <% const currentIssueStatus = labelValue(issue.labels || [], "问题状态"); %>
+                  <% const currentIssueStatus = labelValue(issue.labels || [], "问题状态"); %>
+                  <select class="cell-select issue-status-select editable-cell" data-field="issue_status" data-empty="<%= currentIssueStatus ? "false" : "true" %>" disabled>
                     <option value="" <%= currentIssueStatus ? "" : "selected" %>>无</option>
                     <% if (currentIssueStatus && !issueStatusOptions.includes(currentIssueStatus)) { %>
                       <option value="<%= currentIssueStatus %>" selected><%= currentIssueStatus %></option>

@@ -859,6 +859,10 @@ select:focus {
   width: 100%;
 }
 
+.issue-status-select[data-empty="true"]:disabled {
+  color: transparent;
+}
+
 .compact-duration {
   width: 100%;
   text-align: center;

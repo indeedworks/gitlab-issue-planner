@@ -293,6 +293,7 @@ if (table) {
       if (field === "issue_status") {
         const cell = target.closest("td");
         cell.dataset.labelValue = result.value || target.value;
+        target.dataset.empty = target.value ? "false" : "true";
         applyHeaderFilters();
       }
       target.classList.remove("error");
