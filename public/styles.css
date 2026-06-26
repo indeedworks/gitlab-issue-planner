@@ -734,7 +734,7 @@ select:focus {
 }
 
 .date-col {
-  width: 100px;
+  width: 120px;
 }
 
 .duration-col {
@@ -747,6 +747,10 @@ select:focus {
 
 .priority-col {
   width: 60px;
+}
+
+.issue-type-col {
+  width: 80px;
 }
 
 .user-col {

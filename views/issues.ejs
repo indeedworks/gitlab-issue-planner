@@ -13,7 +13,7 @@
               <th class="label-col milestone-col"><button class="th-filter" type="button" data-label-filter="里程碑"><span>里程碑</span><span class="filter-count"></span></button></th>
               <th class="label-col compact-label-col"><button class="th-filter" type="button" data-label-filter="需求类型"><span>需求类型</span><span class="filter-count"></span></button></th>
               <th class="label-col"><button class="th-filter" type="button" data-label-filter="项目"><span>项目</span><span class="filter-count"></span></button></th>
-              <th class="label-col"><button class="th-filter" type="button" data-label-filter="问题类型"><span>问题类型</span><span class="filter-count"></span></button></th>
+              <th class="label-col issue-type-col"><button class="th-filter" type="button" data-label-filter="问题类型"><span>问题类型</span><span class="filter-count"></span></button></th>
               <th class="label-col compact-label-col"><button class="th-filter" type="button" data-label-filter="问题状态"><span>问题状态</span><span class="filter-count"></span></button></th>
               <% dynamicLabelColumns.forEach((column) => { %>
                 <th class="label-col"><button class="th-filter" type="button" data-label-filter="<%= column.key %>"><span><%= column.key %></span><span class="filter-count"></span></button></th>
@@ -47,7 +47,7 @@
                 </td>
                 <td class="label-col compact-label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "需求类型") %>"><%= labelValue(issue.labels || [], "需求类型") %></td>
                 <td class="label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "项目") %>"><%= labelValue(issue.labels || [], "项目") %></td>
-                <td class="label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "问题类型") %>"><%= labelValue(issue.labels || [], "问题类型") %></td>
+                <td class="label-col issue-type-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "问题类型") %>"><%= labelValue(issue.labels || [], "问题类型") %></td>
                 <td class="label-col compact-label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "问题状态") %>"><%= labelValue(issue.labels || [], "问题状态") %></td>
                 <% dynamicLabelColumns.forEach((column) => { %>
                   <td class="label-col wrap-cell" data-label-value="<%= (labels.get(column.key) || []).join("、") %>"><%= (labels.get(column.key) || []).join("、") %></td>
