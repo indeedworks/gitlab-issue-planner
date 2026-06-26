@@ -734,11 +734,19 @@ select:focus {
 }
 
 .date-col {
-  width: 150px;
+  width: 100px;
 }
 
 .duration-col {
-  width: 90px;
+  width: 70px;
+}
+
+.compact-duration-col {
+  width: 70px;
+}
+
+.priority-col {
+  width: 60px;
 }
 
 .user-col {
@@ -829,7 +837,7 @@ select:focus {
 
 .cell-input,
 .cell-select {
-  width: 132px;
+  width: 100%;
   min-width: 0;
   height: 28px;
   font-size: 12px;
@@ -844,7 +852,7 @@ select:focus {
 }
 
 .compact-duration {
-  width: 72px;
+  width: 100%;
   text-align: center;
 }
 

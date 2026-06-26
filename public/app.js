@@ -159,7 +159,7 @@ if (table) {
     });
     if (issueCount) {
       const visibleCount = rows.filter((row) => !row.hidden).length;
-      issueCount.textContent = `展示 ${visibleCount} 个 issues`;
+      issueCount.textContent = `${visibleCount} 个 issues`;
     }
     updateFilterCounts();
   }

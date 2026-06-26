@@ -18,10 +18,10 @@
               <% dynamicLabelColumns.forEach((column) => { %>
                 <th class="label-col"><button class="th-filter" type="button" data-label-filter="<%= column.key %>"><span><%= column.key %></span><span class="filter-count"></span></button></th>
               <% }) %>
-              <th class="date-col">计划开始时间</th>
-              <th class="date-col">计划完成时间</th>
-              <th class="duration-col">预估工时</th>
-              <th class="label-col compact-label-col"><button class="th-filter" type="button" data-label-filter="优先级"><span>优先级</span><span class="filter-count"></span></button></th>
+              <th class="date-col">计划开始日期</th>
+              <th class="date-col">计划完成日期</th>
+              <th class="duration-col compact-duration-col">预估工时</th>
+              <th class="label-col compact-label-col priority-col"><button class="th-filter" type="button" data-label-filter="优先级"><span>优先级</span><span class="filter-count"></span></button></th>
               <th class="user-col"><button class="th-filter" type="button" data-label-filter="发现者"><span>发现者</span><span class="filter-count"></span></button></th>
               <th class="assignee-col"><button class="th-filter" type="button" data-label-filter="负责人"><span>负责人</span><span class="filter-count"></span></button></th>
             </tr>
@@ -61,7 +61,7 @@
                 <td>
                   <input class="cell-input compact-duration editable-cell" type="text" data-field="estimate_duration" value="<%= secondsToDuration(issue.time_stats?.time_estimate) %>" placeholder="8h" disabled />
                 </td>
-                <td class="label-col compact-label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "优先级") %>"><%= labelValue(issue.labels || [], "优先级") %></td>
+                <td class="label-col compact-label-col priority-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "优先级") %>"><%= labelValue(issue.labels || [], "优先级") %></td>
                 <td class="user-col wrap-cell" data-label-value="<%= issue.author?.name || "" %>"><%= issue.author?.name || "" %></td>
                 <td class="assignee-col" data-label-value="<%= (issue.assignees || []).map((assignee) => assignee.name).join("、") || "未分配" %>">
                   <select class="cell-select editable-cell" data-field="assignee_id" disabled>
