@@ -203,6 +203,12 @@ export async function listMilestones(session, projectId) {
   }).catch(() => []);
 }
 
+export async function listProjectLabels(session, projectId) {
+  return gitlabRequest(session, `/projects/${encodeURIComponent(projectId)}/labels`, {
+    params: { per_page: 100 }
+  }).catch(() => []);
+}
+
 export async function listIssues(session, projectId, filters = {}) {
   const milestoneParams = filters.milestone === NO_MILESTONE_FILTER
     ? { milestone_id: "None" }

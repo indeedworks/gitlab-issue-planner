@@ -13,13 +13,14 @@ import {
   getProject,
   listIssues,
   listMilestones,
+  listProjectLabels,
   listProjectMembers,
   listProjects,
   NO_MILESTONE_FILTER,
   setTimeEstimate,
   updateIssue
 } from "./gitlab.js";
-import { buildLabelColumns, issueLabelMap, labelValue } from "./labels.js";
+import { buildLabelColumns, issueLabelMap, labelValue, scopedLabelValues, setScopedLabel } from "./labels.js";
 import { inferDueDate, inferPlanStart, normalizeGitLabDuration, secondsToDuration } from "./dates.js";
 import { applyHeaderFilters, buildCalendar, headerFiltersFromQuery } from "./calendar.js";
 
@@ -173,16 +174,18 @@ function projectFilters(query) {
 
 async function projectPlanData(req) {
   const filters = projectFilters(req.query);
-  const [project, issues, members, milestones] = await Promise.all([
+  const [project, issues, members, milestones, projectLabels] = await Promise.all([
     getProject(req.session, req.params.projectId),
     listIssues(req.session, req.params.projectId, filters),
     listProjectMembers(req.session, req.params.projectId),
-    listMilestones(req.session, req.params.projectId)
+    listMilestones(req.session, req.params.projectId),
+    listProjectLabels(req.session, req.params.projectId)
   ]);
 
   const fixedLabelColumns = ["需求类型", "项目", "问题类型", "问题状态", "优先级"];
   const dynamicLabelColumns = buildLabelColumns(issues, fixedLabelColumns);
   const priorities = [...new Set(issues.map((issue) => labelValue(issue.labels, "优先级")).filter(Boolean))];
+  const issueStatusOptions = scopedLabelValues(projectLabels, "问题状态");
   const headerFilters = headerFiltersFromQuery(req.query);
 
   return {
@@ -194,6 +197,7 @@ async function projectPlanData(req) {
     noMilestoneFilter: NO_MILESTONE_FILTER,
     filters,
     priorities,
+    issueStatusOptions,
     fixedLabelColumns,
     dynamicLabelColumns
   };
@@ -291,6 +295,19 @@ app.patch(
     if (field === "milestone_id") {
       const updated = await updateIssue(req.session, projectId, issueIid, { milestone_id: value ? Number(value) : 0 });
       return res.json({ ok: true, issue: updated });
+    }
+
+    if (field === "issue_status") {
+      const projectLabels = await listProjectLabels(req.session, projectId);
+      const allowedValues = scopedLabelValues(projectLabels, "问题状态");
+      if (!allowedValues.includes(value)) {
+        return res.status(400).json({ ok: false, message: "请选择项目已有的问题状态标签" });
+      }
+
+      const issue = await getIssue(req.session, projectId, issueIid);
+      const nextLabels = setScopedLabel(issue.labels || [], "问题状态", value);
+      const updated = await updateIssue(req.session, projectId, issueIid, { labels: nextLabels.join(",") });
+      return res.json({ ok: true, issue: updated, value: labelValue(updated.labels || nextLabels, "问题状态") });
     }
 
     res.status(400).json({ ok: false, message: "Unsupported field" });

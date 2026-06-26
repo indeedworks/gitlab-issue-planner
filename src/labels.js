@@ -22,6 +22,15 @@ export function labelValue(labels, key) {
   return match?.value || "";
 }
 
+export function scopedLabelValues(labels, key) {
+  return [...new Set(
+    labels
+      .map((label) => splitLabel(typeof label === "string" ? label : label.name || ""))
+      .filter((item) => item.kind === "scoped" && item.key === key && item.value)
+      .map((item) => item.value)
+  )].sort((a, b) => a.localeCompare(b, "zh-Hans-CN"));
+}
+
 export function buildLabelColumns(issues, fixedColumns) {
   const columns = new Map();
   issues.forEach((issue) => {

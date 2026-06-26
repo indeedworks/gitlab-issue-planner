@@ -290,6 +290,11 @@ if (table) {
         const cell = target.closest("td");
         cell.dataset.labelValue = result.issue?.milestone?.title || "无里程碑";
       }
+      if (field === "issue_status") {
+        const cell = target.closest("td");
+        cell.dataset.labelValue = result.value || target.value;
+        applyHeaderFilters();
+      }
       target.classList.remove("error");
       showToast("已更新");
     } catch (error) {

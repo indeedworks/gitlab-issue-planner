@@ -855,6 +855,10 @@ select:focus {
   width: 100%;
 }
 
+.issue-status-select {
+  width: 100%;
+}
+
 .compact-duration {
   width: 100%;
   text-align: center;
