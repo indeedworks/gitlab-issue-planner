@@ -300,7 +300,7 @@ app.patch(
     if (field === "issue_status") {
       const projectLabels = await listProjectLabels(req.session, projectId);
       const allowedValues = scopedLabelValues(projectLabels, "问题状态");
-      if (!allowedValues.includes(value)) {
+      if (value && !allowedValues.includes(value)) {
         return res.status(400).json({ ok: false, message: "请选择项目已有的问题状态标签" });
       }
 
