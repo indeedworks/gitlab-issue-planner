@@ -4,6 +4,8 @@ const userMenuButton = document.querySelector(".user-menu-button");
 const userMenuPopover = document.querySelector(".user-menu-popover");
 const topbarFilterControls = document.querySelector(".topbar-filter-controls");
 const modeLinks = [...document.querySelectorAll("[data-mode-link]")];
+const newIssueLink = document.querySelector("[data-new-issue-link]");
+const issueCount = document.querySelector("[data-issue-count]");
 let filterPopover;
 const activeFilters = new Map();
 
@@ -66,6 +68,14 @@ function updateModeLinks() {
     link.href = `${link.dataset.modeBase}${window.location.search}`;
   });
 }
+
+document.addEventListener("keydown", (event) => {
+  if (event.key.toLowerCase() !== "i" || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target instanceof Element && event.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
+  if (!newIssueLink) return;
+  event.preventDefault();
+  window.open(newIssueLink.href, "_blank", "noopener");
+});
 
 if (table) {
   const projectId = table.dataset.projectId;
@@ -147,6 +157,10 @@ if (table) {
       });
       row.hidden = !visible;
     });
+    if (issueCount) {
+      const visibleCount = rows.filter((row) => !row.hidden).length;
+      issueCount.textContent = `展示 ${visibleCount} 个 issues`;
+    }
     updateFilterCounts();
   }
 

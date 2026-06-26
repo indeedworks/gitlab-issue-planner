@@ -176,6 +176,18 @@ button[type="submit"]:hover {
   color: var(--accent);
 }
 
+.issue-count {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: white;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .topbar-filter-controls {
   flex: 1 1 720px;
   min-width: 420px;
@@ -729,9 +741,12 @@ select:focus {
   width: 90px;
 }
 
-.user-col,
+.user-col {
+  width: 88px;
+}
+
 .assignee-col {
-  width: 112px;
+  width: 98px;
 }
 
 .issue-table .assignee-col {

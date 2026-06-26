@@ -5,6 +5,7 @@
       <span class="topbar-divider"></span>
       <a class="back-link" href="/">项目</a>
       <a class="topbar-title" href="<%= project.web_url %>/-/issues" target="_blank" rel="noreferrer"><%= project.name_with_namespace %></a>
+      <span class="issue-count" data-issue-count>展示 <%= typeof issues !== "undefined" ? issues.length : 0 %> 个 issues</span>
     <% } %>
   </div>
   <% if (typeof project !== "undefined" && project) { %>
@@ -47,7 +48,7 @@
       <% } else { %>
         <a class="secondary-action compact-action" data-mode-link data-mode-base="/projects/<%= encodeURIComponent(project.id) %>/calendar" href="/projects/<%= encodeURIComponent(project.id) %>/calendar<%= currentQueryString %>">日历模式</a>
       <% } %>
-      <a class="secondary-action compact-action" href="<%= project.web_url %>/-/issues/new" target="_blank" rel="noreferrer">新建</a>
+      <a class="secondary-action compact-action" data-new-issue-link href="<%= project.web_url %>/-/issues/new" target="_blank" rel="noreferrer">新建</a>
     <% } %>
     <% if (user) { %>
       <div class="user-menu">
