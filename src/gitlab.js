@@ -2,6 +2,7 @@ import { URLSearchParams } from "node:url";
 import { config } from "./config.js";
 
 const tokenRefreshes = new WeakMap();
+export const NO_MILESTONE_FILTER = "__none__";
 
 function apiUrl(path, params = {}) {
   const url = new URL(`${config.gitlabBaseUrl}/api/v4${path}`);
@@ -203,11 +204,15 @@ export async function listMilestones(session, projectId) {
 }
 
 export async function listIssues(session, projectId, filters = {}) {
+  const milestoneParams = filters.milestone === NO_MILESTONE_FILTER
+    ? { milestone_id: "None" }
+    : { milestone: filters.milestone };
+
   const issues = await gitlabRequest(session, `/projects/${encodeURIComponent(projectId)}/issues`, {
     params: {
       state: "opened",
       scope: "all",
-      milestone: filters.milestone,
+      ...milestoneParams,
       search: filters.search,
       labels: filters.priority ? `优先级：${filters.priority}` : undefined,
       order_by: filters.orderBy === "due_date" ? "due_date" : "created_at",

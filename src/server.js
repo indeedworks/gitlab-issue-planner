@@ -15,6 +15,7 @@ import {
   listMilestones,
   listProjectMembers,
   listProjects,
+  NO_MILESTONE_FILTER,
   setTimeEstimate,
   updateIssue
 } from "./gitlab.js";
@@ -190,6 +191,7 @@ async function projectPlanData(req) {
     filteredIssues: applyHeaderFilters(issues, headerFilters),
     members,
     milestones,
+    noMilestoneFilter: NO_MILESTONE_FILTER,
     filters,
     priorities,
     fixedLabelColumns,
@@ -283,6 +285,11 @@ app.patch(
     if (field === "assignee_id") {
       const assigneeIds = value ? [Number(value)] : [];
       const updated = await updateIssue(req.session, projectId, issueIid, { assignee_ids: assigneeIds });
+      return res.json({ ok: true, issue: updated });
+    }
+
+    if (field === "milestone_id") {
+      const updated = await updateIssue(req.session, projectId, issueIid, { milestone_id: value ? Number(value) : 0 });
       return res.json({ ok: true, issue: updated });
     }
 

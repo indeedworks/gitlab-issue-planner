@@ -16,6 +16,7 @@
         <span>里程碑</span>
         <select name="milestone">
           <option value="">全部</option>
+          <option value="<%= noMilestoneFilter %>" <%= filters.milestone === noMilestoneFilter ? "selected" : "" %>>无里程碑</option>
           <% milestones.forEach((milestone) => { %>
             <option value="<%= milestone.title %>" <%= filters.milestone === milestone.title ? "selected" : "" %>><%= milestone.title %></option>
           <% }) %>

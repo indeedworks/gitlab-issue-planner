@@ -824,6 +824,10 @@ select:focus {
   width: 100%;
 }
 
+.milestone-col .cell-select {
+  width: 100%;
+}
+
 .compact-duration {
   width: 72px;
   text-align: center;

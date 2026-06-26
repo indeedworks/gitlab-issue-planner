@@ -3,7 +3,7 @@ import { inferPlanStart, isWorkday, secondsToDuration } from "./dates.js";
 import { issueLabelMap, labelValue } from "./labels.js";
 
 export function issueFilterValues(issue, key) {
-  if (key === "里程碑") return issue.milestone?.title ? [issue.milestone.title] : [];
+  if (key === "里程碑") return [issue.milestone?.title || "无里程碑"];
   if (key === "发现者") return issue.author?.name ? [issue.author.name] : [];
   if (key === "负责人") {
     const assignees = (issue.assignees || []).map((assignee) => assignee.name).filter(Boolean);

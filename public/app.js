@@ -272,6 +272,10 @@ if (table) {
         const planStartInput = row.querySelector('[data-field="plan_start"]');
         if (planStartInput) planStartInput.value = result.plan_start || "";
       }
+      if (field === "milestone_id") {
+        const cell = target.closest("td");
+        cell.dataset.labelValue = result.issue?.milestone?.title || "无里程碑";
+      }
       target.classList.remove("error");
       showToast("已更新");
     } catch (error) {
