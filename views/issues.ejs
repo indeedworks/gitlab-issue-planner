@@ -52,7 +52,7 @@
                   <select class="cell-select issue-status-select editable-cell" data-field="issue_status" disabled>
                     <% const currentIssueStatus = labelValue(issue.labels || [], "问题状态"); %>
                     <% if (!currentIssueStatus) { %>
-                      <option value="" selected>未设置</option>
+                      <option value="" selected></option>
                     <% } else if (!issueStatusOptions.includes(currentIssueStatus)) { %>
                       <option value="<%= currentIssueStatus %>" selected><%= currentIssueStatus %></option>
                     <% } %>

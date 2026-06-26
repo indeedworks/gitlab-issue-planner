@@ -125,7 +125,7 @@ if (table) {
   }
 
   function cellValues(cell) {
-    const raw = (cell?.dataset.labelValue || cell?.textContent || "").trim();
+    const raw = (cell?.hasAttribute("data-label-value") ? cell.dataset.labelValue : cell?.textContent || "").trim();
     if (!raw) return [];
     return raw
       .split("、")
