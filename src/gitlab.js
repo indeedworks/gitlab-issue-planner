@@ -23,6 +23,7 @@ async function parseResponse(response) {
     const error = new Error(message || `GitLab request failed: ${response.status}`);
     error.status = response.status;
     error.body = body;
+    if (body?.error) error.code = body.error;
     throw error;
   }
 

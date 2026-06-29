@@ -26,6 +26,7 @@ import { applyHeaderFilters, buildCalendar, headerFiltersFromQuery } from "./cal
 
 const app = express();
 const missingConfig = assertConfig();
+const oauthCodeExchanges = new Map();
 
 app.set("trust proxy", true);
 app.set("view engine", "ejs");
@@ -161,6 +162,17 @@ function saveSession(req) {
   });
 }
 
+async function exchangeOAuthCodeOnce(req, redirectUri) {
+  const key = `${req.sessionID}:${req.query.code}`;
+  if (!oauthCodeExchanges.has(key)) {
+    const exchangePromise = exchangeCodeForToken(req.query.code, redirectUri).finally(() => {
+      setTimeout(() => oauthCodeExchanges.delete(key), 30 * 1000);
+    });
+    oauthCodeExchanges.set(key, exchangePromise);
+  }
+  return oauthCodeExchanges.get(key);
+}
+
 function requireAuth(req, res, next) {
   if (!req.session.token) {
     const returnTo = safeReturnTo(req.originalUrl);
@@ -222,13 +234,21 @@ app.get(
       throw error;
     }
 
-    const token = await exchangeCodeForToken(req.query.code, signedStateData?.redirectUri || requestRedirectUri(req));
+    const returnTo = safeReturnTo(signedStateData?.returnTo || req.session.oauthReturnTo?.[req.query.state] || req.session.returnTo);
+    let token;
+    try {
+      token = await exchangeOAuthCodeOnce(req, signedStateData?.redirectUri || requestRedirectUri(req));
+    } catch (error) {
+      if (error.code === "invalid_grant" && req.session.token) {
+        return redirectWithLink(res, returnTo);
+      }
+      throw error;
+    }
     req.session.token = token;
     req.session.user = await getCurrentUser(req.session);
     if (stateIndex >= 0) {
       req.session.oauthStates = states.filter((_, index) => index !== stateIndex);
     }
-    const returnTo = safeReturnTo(signedStateData?.returnTo || req.session.oauthReturnTo?.[req.query.state] || req.session.returnTo);
     if (req.session.oauthReturnTo) {
       delete req.session.oauthReturnTo[req.query.state];
     }
