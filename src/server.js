@@ -97,6 +97,46 @@ function redirectWithLink(res, target) {
     );
 }
 
+function signState(sessionId, payload) {
+  return crypto
+    .createHmac("sha256", config.sessionSecret)
+    .update(`${sessionId}.${payload}`)
+    .digest("base64url");
+}
+
+function buildOAuthState(req, returnTo) {
+  const payload = Buffer.from(
+    JSON.stringify({
+      n: crypto.randomBytes(16).toString("hex"),
+      r: returnTo,
+      t: Date.now()
+    })
+  ).toString("base64url");
+
+  return `${payload}.${signState(req.sessionID, payload)}`;
+}
+
+function returnToFromOAuthState(req, state) {
+  if (typeof state !== "string") return "";
+  const [payload, signature] = state.split(".");
+  if (!payload || !signature) return "";
+
+  const expected = signState(req.sessionID, payload);
+  const actualBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
+  if (actualBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(actualBuffer, expectedBuffer)) {
+    return "";
+  }
+
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!data?.t || Date.now() - data.t > 30 * 60 * 1000) return "";
+    return safeReturnTo(data.r);
+  } catch {
+    return "";
+  }
+}
+
 function saveSession(req) {
   return new Promise((resolve, reject) => {
     req.session.save((error) => {
@@ -112,7 +152,7 @@ function requireAuth(req, res, next) {
     req.session.returnTo = returnTo;
     return req.session.save((error) => {
       if (error) return next(error);
-      redirectWithLink(res, "/");
+      redirectWithLink(res, `/?returnTo=${encodeURIComponent(returnTo)}`);
     });
   }
   next();
@@ -140,8 +180,8 @@ app.get(
 
 app.get("/auth/gitlab", asyncRoute(async (req, res) => {
   if (missingConfig.length) return res.redirect("/");
-  const state = crypto.randomBytes(16).toString("hex");
   const returnTo = safeReturnTo(req.query.returnTo || req.session.returnTo || "/");
+  const state = buildOAuthState(req, returnTo);
   req.session.oauthStates = [...(req.session.oauthStates || []).slice(-4), state];
   req.session.oauthReturnTo = {
     ...Object.fromEntries(Object.entries(req.session.oauthReturnTo || {}).slice(-4)),
@@ -155,10 +195,11 @@ app.get("/auth/gitlab", asyncRoute(async (req, res) => {
 app.get(
   "/auth/gitlab/callback",
   asyncRoute(async (req, res) => {
+    const signedStateReturnTo = returnToFromOAuthState(req, req.query.state);
     const states = req.session.oauthStates || [];
     const stateIndex = states.indexOf(req.query.state);
 
-    if (!req.query.state || stateIndex < 0) {
+    if (!signedStateReturnTo && (!req.query.state || stateIndex < 0)) {
       if (req.session.token) return res.redirect("/");
       const error = new Error("Invalid OAuth state. 请从首页重新点击 GitLab 登录。");
       error.status = 400;
@@ -168,8 +209,10 @@ app.get(
     const token = await exchangeCodeForToken(req.query.code);
     req.session.token = token;
     req.session.user = await getCurrentUser(req.session);
-    req.session.oauthStates = states.filter((_, index) => index !== stateIndex);
-    const returnTo = safeReturnTo(req.session.oauthReturnTo?.[req.query.state] || req.session.returnTo);
+    if (stateIndex >= 0) {
+      req.session.oauthStates = states.filter((_, index) => index !== stateIndex);
+    }
+    const returnTo = safeReturnTo(signedStateReturnTo || req.session.oauthReturnTo?.[req.query.state] || req.session.returnTo);
     if (req.session.oauthReturnTo) {
       delete req.session.oauthReturnTo[req.query.state];
     }
@@ -350,7 +393,7 @@ app.use((error, req, res, next) => {
           message: "登录已过期，请重新登录"
         });
       }
-      redirectWithLink(res, "/");
+      redirectWithLink(res, `/?returnTo=${encodeURIComponent(req.session.returnTo)}`);
     });
   }
 
