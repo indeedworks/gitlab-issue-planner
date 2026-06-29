@@ -73,10 +73,10 @@ async function refreshSessionToken(session) {
   return tokenRefreshes.get(session);
 }
 
-export function buildAuthorizeUrl(state) {
+export function buildAuthorizeUrl(state, redirectUri = config.gitlabRedirectUri) {
   const params = new URLSearchParams({
     client_id: config.gitlabClientId,
-    redirect_uri: config.gitlabRedirectUri,
+    redirect_uri: redirectUri,
     response_type: "code",
     scope: "read_user api",
     state
@@ -85,7 +85,7 @@ export function buildAuthorizeUrl(state) {
   return `${config.gitlabBaseUrl}/oauth/authorize?${params.toString()}`;
 }
 
-export async function exchangeCodeForToken(code) {
+export async function exchangeCodeForToken(code, redirectUri = config.gitlabRedirectUri) {
   const response = await fetch(`${config.gitlabBaseUrl}/oauth/token`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -94,7 +94,7 @@ export async function exchangeCodeForToken(code) {
       client_secret: config.gitlabClientSecret,
       code,
       grant_type: "authorization_code",
-      redirect_uri: config.gitlabRedirectUri
+      redirect_uri: redirectUri
     })
   });
 

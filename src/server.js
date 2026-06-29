@@ -27,6 +27,7 @@ import { applyHeaderFilters, buildCalendar, headerFiltersFromQuery } from "./cal
 const app = express();
 const missingConfig = assertConfig();
 
+app.set("trust proxy", true);
 app.set("view engine", "ejs");
 app.set("views", new URL("../views", import.meta.url).pathname);
 app.use(express.static(new URL("../public", import.meta.url).pathname));
@@ -97,6 +98,14 @@ function redirectWithLink(res, target) {
     );
 }
 
+function requestRedirectUri(req) {
+  const forwardedProto = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const forwardedHost = req.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const protocol = forwardedProto || req.protocol;
+  const host = forwardedHost || req.get("host");
+  return `${protocol}://${host}/auth/gitlab/callback`;
+}
+
 function signState(sessionId, payload) {
   return crypto
     .createHmac("sha256", config.sessionSecret)
@@ -104,11 +113,12 @@ function signState(sessionId, payload) {
     .digest("base64url");
 }
 
-function buildOAuthState(req, returnTo) {
+function buildOAuthState(req, returnTo, redirectUri) {
   const payload = Buffer.from(
     JSON.stringify({
       n: crypto.randomBytes(16).toString("hex"),
       r: returnTo,
+      u: redirectUri,
       t: Date.now()
     })
   ).toString("base64url");
@@ -116,7 +126,7 @@ function buildOAuthState(req, returnTo) {
   return `${payload}.${signState(req.sessionID, payload)}`;
 }
 
-function returnToFromOAuthState(req, state) {
+function dataFromOAuthState(req, state) {
   if (typeof state !== "string") return "";
   const [payload, signature] = state.split(".");
   if (!payload || !signature) return "";
@@ -131,7 +141,10 @@ function returnToFromOAuthState(req, state) {
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
     if (!data?.t || Date.now() - data.t > 30 * 60 * 1000) return "";
-    return safeReturnTo(data.r);
+    return {
+      returnTo: safeReturnTo(data.r),
+      redirectUri: typeof data.u === "string" && data.u ? data.u : ""
+    };
   } catch {
     return "";
   }
@@ -181,7 +194,8 @@ app.get(
 app.get("/auth/gitlab", asyncRoute(async (req, res) => {
   if (missingConfig.length) return res.redirect("/");
   const returnTo = safeReturnTo(req.query.returnTo || req.session.returnTo || "/");
-  const state = buildOAuthState(req, returnTo);
+  const redirectUri = requestRedirectUri(req);
+  const state = buildOAuthState(req, returnTo, redirectUri);
   req.session.oauthStates = [...(req.session.oauthStates || []).slice(-4), state];
   req.session.oauthReturnTo = {
     ...Object.fromEntries(Object.entries(req.session.oauthReturnTo || {}).slice(-4)),
@@ -189,30 +203,30 @@ app.get("/auth/gitlab", asyncRoute(async (req, res) => {
   };
   req.session.returnTo = returnTo;
   await saveSession(req);
-  redirectWithLink(res, buildAuthorizeUrl(state));
+  redirectWithLink(res, buildAuthorizeUrl(state, redirectUri));
 }));
 
 app.get(
   "/auth/gitlab/callback",
   asyncRoute(async (req, res) => {
-    const signedStateReturnTo = returnToFromOAuthState(req, req.query.state);
+    const signedStateData = dataFromOAuthState(req, req.query.state);
     const states = req.session.oauthStates || [];
     const stateIndex = states.indexOf(req.query.state);
 
-    if (!signedStateReturnTo && (!req.query.state || stateIndex < 0)) {
+    if (!signedStateData && (!req.query.state || stateIndex < 0)) {
       if (req.session.token) return res.redirect("/");
       const error = new Error("Invalid OAuth state. 请从首页重新点击 GitLab 登录。");
       error.status = 400;
       throw error;
     }
 
-    const token = await exchangeCodeForToken(req.query.code);
+    const token = await exchangeCodeForToken(req.query.code, signedStateData?.redirectUri || requestRedirectUri(req));
     req.session.token = token;
     req.session.user = await getCurrentUser(req.session);
     if (stateIndex >= 0) {
       req.session.oauthStates = states.filter((_, index) => index !== stateIndex);
     }
-    const returnTo = safeReturnTo(signedStateReturnTo || req.session.oauthReturnTo?.[req.query.state] || req.session.returnTo);
+    const returnTo = safeReturnTo(signedStateData?.returnTo || req.session.oauthReturnTo?.[req.query.state] || req.session.returnTo);
     if (req.session.oauthReturnTo) {
       delete req.session.oauthReturnTo[req.query.state];
     }
