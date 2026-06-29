@@ -77,6 +77,26 @@ function safeReturnTo(value) {
   return value;
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function redirectWithLink(res, target) {
+  const escapedTarget = escapeHtml(target);
+  res
+    .status(302)
+    .location(target)
+    .type("html")
+    .send(
+      `<!doctype html><html><head><meta charset="utf-8"><title>Redirecting</title></head><body>Redirecting to <a href="${escapedTarget}">${escapedTarget}</a></body></html>`
+    );
+}
+
 function saveSession(req) {
   return new Promise((resolve, reject) => {
     req.session.save((error) => {
@@ -92,7 +112,7 @@ function requireAuth(req, res, next) {
     req.session.returnTo = returnTo;
     return req.session.save((error) => {
       if (error) return next(error);
-      res.redirect("/");
+      redirectWithLink(res, "/");
     });
   }
   next();
@@ -129,7 +149,7 @@ app.get("/auth/gitlab", asyncRoute(async (req, res) => {
   };
   req.session.returnTo = returnTo;
   await saveSession(req);
-  res.redirect(buildAuthorizeUrl(state));
+  redirectWithLink(res, buildAuthorizeUrl(state));
 }));
 
 app.get(
@@ -155,7 +175,7 @@ app.get(
     }
     delete req.session.returnTo;
     await saveSession(req);
-    res.redirect(returnTo);
+    redirectWithLink(res, returnTo);
   })
 );
 
@@ -330,7 +350,7 @@ app.use((error, req, res, next) => {
           message: "登录已过期，请重新登录"
         });
       }
-      res.redirect("/");
+      redirectWithLink(res, "/");
     });
   }
 
