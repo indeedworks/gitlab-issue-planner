@@ -92,7 +92,7 @@ function requireAuth(req, res, next) {
     req.session.returnTo = returnTo;
     return req.session.save((error) => {
       if (error) return next(error);
-      res.redirect(`/?returnTo=${encodeURIComponent(returnTo)}`);
+      res.redirect("/");
     });
   }
   next();
@@ -330,7 +330,7 @@ app.use((error, req, res, next) => {
           message: "登录已过期，请重新登录"
         });
       }
-      res.redirect(`/?returnTo=${encodeURIComponent(req.session.returnTo)}`);
+      res.redirect("/");
     });
   }
 
