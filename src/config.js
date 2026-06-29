@@ -9,6 +9,7 @@ export const config = {
   gitlabClientId: process.env.GITLAB_CLIENT_ID || "",
   gitlabClientSecret: process.env.GITLAB_CLIENT_SECRET || "",
   gitlabRedirectUri: process.env.GITLAB_REDIRECT_URI || "http://localhost:3000/auth/gitlab/callback",
+  gitlabRedirectUriConfigured: Boolean(process.env.GITLAB_REDIRECT_URI),
   redisUrl: process.env.REDIS_URL || ""
 };
 

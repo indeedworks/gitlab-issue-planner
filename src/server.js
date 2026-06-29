@@ -99,6 +99,8 @@ function redirectWithLink(res, target) {
 }
 
 function requestRedirectUri(req) {
+  if (config.gitlabRedirectUriConfigured) return config.gitlabRedirectUri;
+
   const forwardedProto = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
   const forwardedHost = req.get("x-forwarded-host")?.split(",")[0]?.trim();
   const protocol = forwardedProto || req.protocol;
