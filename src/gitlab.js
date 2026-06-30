@@ -1,5 +1,6 @@
 import { URLSearchParams } from "node:url";
 import { config } from "./config.js";
+import { inferPlanStart } from "./dates.js";
 
 const tokenRefreshes = new WeakMap();
 export const NO_MILESTONE_FILTER = "__none__";
@@ -229,6 +230,13 @@ export async function listIssues(session, projectId, filters = {}) {
   });
 
   return issues.sort((a, b) => {
+    if (filters.orderBy === "plan_start") {
+      const aPlanStart = inferPlanStart(a.due_date, a.time_stats?.time_estimate);
+      const bPlanStart = inferPlanStart(b.due_date, b.time_stats?.time_estimate);
+      const aTime = aPlanStart ? new Date(aPlanStart).getTime() : Number.MAX_SAFE_INTEGER;
+      const bTime = bPlanStart ? new Date(bPlanStart).getTime() : Number.MAX_SAFE_INTEGER;
+      return aTime - bTime || a.iid - b.iid;
+    }
     if (filters.orderBy === "due_date") {
       const aTime = a.due_date ? new Date(a.due_date).getTime() : Number.MAX_SAFE_INTEGER;
       const bTime = b.due_date ? new Date(b.due_date).getTime() : Number.MAX_SAFE_INTEGER;
