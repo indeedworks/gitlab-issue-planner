@@ -31,9 +31,14 @@
               const labels = issueLabelMap(issue.labels || []);
               const planStart = inferPlanStart(issue.due_date, issue.time_stats?.time_estimate);
             %>
-              <tr data-issue-iid="<%= issue.iid %>">
+              <tr data-issue-iid="<%= issue.iid %>" class="<%= issue.state === "closed" ? "closed-issue" : "" %>">
                 <td class="issue-id-col"><a class="issue-link" href="<%= issue.web_url %>" target="_blank" rel="noreferrer">#<%= issue.iid %></a></td>
-                <td class="title-col wrap-cell"><%= issue.title %></td>
+                <td class="title-col wrap-cell">
+                  <%= issue.title %>
+                  <% if (issue.state === "closed") { %>
+                    <span class="issue-state-badge">已关闭</span>
+                  <% } %>
+                </td>
                 <td class="label-col milestone-col" data-label-value="<%= issue.milestone?.title || "无里程碑" %>">
                   <select class="cell-select milestone-select editable-cell" data-field="milestone_id" disabled>
                     <option value="" <%= issue.milestone ? "" : "selected" %>>无里程碑</option>

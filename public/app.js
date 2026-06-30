@@ -58,7 +58,7 @@ document.addEventListener("click", (event) => {
 });
 
 topbarFilterControls?.addEventListener("change", (event) => {
-  if (event.target.matches("select")) {
+  if (event.target.matches("select, input[type='checkbox']")) {
     topbarFilterControls.requestSubmit();
   }
 });

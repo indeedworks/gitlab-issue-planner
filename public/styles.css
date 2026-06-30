@@ -228,6 +228,24 @@ button[type="submit"]:hover {
   min-width: 132px;
 }
 
+.topbar-toggle {
+  min-height: 30px;
+  padding: 0 10px 0 8px;
+  border: 1px solid #cfd8e5;
+  border-radius: 7px;
+  background: white;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.topbar-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .topbar-user {
   flex: 0 0 auto;
   display: flex;
@@ -713,6 +731,15 @@ select:focus {
   background: #f9fbff;
 }
 
+.issue-table tr.closed-issue td {
+  color: #7c8797;
+  background: #f7f8fa;
+}
+
+.issue-table tr.closed-issue:hover td {
+  background: #eef2f7;
+}
+
 .title-col {
   width: 480px;
   overflow-wrap: anywhere;
@@ -837,6 +864,22 @@ select:focus {
 .issue-link {
   color: var(--accent);
   font-weight: 800;
+}
+
+.issue-state-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid #d7dee8;
+  border-radius: 999px;
+  color: #65748a;
+  background: #f3f5f8;
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: 1px;
+  white-space: nowrap;
 }
 
 .cell-input,
@@ -1075,6 +1118,11 @@ select.editable-cell:disabled {
 
   .topbar-filter-controls .topbar-filter select[name="orderBy"] {
     min-width: 108px;
+  }
+
+  .topbar-toggle {
+    min-height: 28px;
+    padding: 0 8px;
   }
 
   .topbar-user {

@@ -217,7 +217,7 @@ export async function listIssues(session, projectId, filters = {}) {
 
   const issues = await gitlabRequest(session, `/projects/${encodeURIComponent(projectId)}/issues`, {
     params: {
-      state: "opened",
+      state: filters.includeClosed ? "all" : "opened",
       scope: "all",
       ...milestoneParams,
       search: filters.search,

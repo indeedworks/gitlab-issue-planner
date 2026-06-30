@@ -32,6 +32,7 @@ app.set("trust proxy", true);
 app.set("view engine", "ejs");
 app.set("views", new URL("../views", import.meta.url).pathname);
 app.use(express.static(new URL("../public", import.meta.url).pathname));
+app.use(express.static(new URL("../favicon", import.meta.url).pathname));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(morgan("dev"));
@@ -63,7 +64,7 @@ app.use((req, res, next) => {
   res.locals.currentQueryString = req.url.includes("?") ? `?${req.url.split("?")[1]}` : "";
   res.locals.isCalendarMode = req.path.endsWith("/calendar");
   res.locals.preservedTopbarParams = Object.entries(req.query)
-    .filter(([key]) => !["milestone", "priority", "orderBy"].includes(key))
+    .filter(([key]) => !["milestone", "priority", "orderBy", "includeClosed"].includes(key))
     .flatMap(([key, value]) => (Array.isArray(value) ? value : [value]).map((item) => [key, item]));
   next();
 });
@@ -267,7 +268,8 @@ function projectFilters(query) {
     milestone: query.milestone || "",
     priority: query.priority || "",
     search: query.search || "",
-    orderBy: query.orderBy || "iid"
+    orderBy: query.orderBy || "iid",
+    includeClosed: query.includeClosed === "1"
   };
 }
 
