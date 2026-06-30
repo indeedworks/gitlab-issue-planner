@@ -314,6 +314,15 @@ function queryWith(updates, req) {
   return query ? `?${query}` : "";
 }
 
+function projectTitleName(project) {
+  if (project.name !== "汇总资料") return project.name;
+
+  if (project.namespace?.name) return project.namespace.name;
+
+  const namespacePrefix = String(project.name_with_namespace || "").split(" / ").slice(0, -1).pop();
+  return namespacePrefix || project.name;
+}
+
 app.get(
   "/projects/:projectId/calendar",
   requireAuth,
@@ -324,7 +333,7 @@ app.get(
     const calendar = buildCalendar(data.filteredIssues, month);
 
     res.render("calendar", {
-      title: `${data.project.name} 日历模式`,
+      title: `${projectTitleName(data.project)} 开发日历`,
       ...data,
       issues: data.filteredIssues,
       calendar,
@@ -342,7 +351,7 @@ app.get(
     const data = await projectPlanData(req);
 
     res.render("issues", {
-      title: `${data.project.name} 开发计划`,
+      title: `${projectTitleName(data.project)} 开发计划`,
       ...data,
       issues: data.issues,
       issueLabelMap,
