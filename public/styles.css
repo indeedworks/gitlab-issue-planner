@@ -871,6 +871,17 @@ select:focus {
   text-underline-offset: 3px;
 }
 
+.issue-preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 119;
+  background: rgba(0, 0, 0, 0.46);
+}
+
+.issue-preview-overlay[hidden] {
+  display: none;
+}
+
 .issue-preview-popover {
   position: fixed;
   z-index: 120;

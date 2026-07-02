@@ -82,8 +82,10 @@ if (table) {
   const filterButtons = [...table.querySelectorAll(".th-filter")];
   const filterParamPrefix = "hf_";
   let issuePreview;
+  let issuePreviewOverlay;
   let issuePreviewTimer;
   let issuePreviewCloseTimer;
+  let issuePreviewSuppressUntil = 0;
 
   function encodeFilterParam(key) {
     return `${filterParamPrefix}${key}`;
@@ -91,6 +93,12 @@ if (table) {
 
   function ensureIssuePreview() {
     if (issuePreview) return issuePreview;
+
+    issuePreviewOverlay = document.createElement("div");
+    issuePreviewOverlay.className = "issue-preview-overlay";
+    issuePreviewOverlay.hidden = true;
+    issuePreviewOverlay.addEventListener("click", hideIssuePreview);
+    document.body.append(issuePreviewOverlay);
 
     issuePreview = document.createElement("section");
     issuePreview.className = "issue-preview-popover";
@@ -110,7 +118,6 @@ if (table) {
     issuePreview.addEventListener("pointerenter", () => {
       window.clearTimeout(issuePreviewCloseTimer);
     });
-    issuePreview.addEventListener("pointerleave", scheduleIssuePreviewClose);
     issuePreview.querySelector(".issue-preview-close").addEventListener("click", hideIssuePreview);
     return issuePreview;
   }
@@ -135,6 +142,7 @@ if (table) {
     preview.querySelector(".issue-preview-title").textContent = title;
     openLink.href = url;
     if (frame.src !== url) frame.src = url;
+    issuePreviewOverlay.hidden = false;
     preview.hidden = false;
     positionIssuePreview(trigger);
   }
@@ -152,6 +160,7 @@ if (table) {
   function hideIssuePreview() {
     window.clearTimeout(issuePreviewTimer);
     window.clearTimeout(issuePreviewCloseTimer);
+    if (issuePreviewOverlay) issuePreviewOverlay.hidden = true;
     if (issuePreview) issuePreview.hidden = true;
   }
 
@@ -164,9 +173,15 @@ if (table) {
   }
 
   function scheduleIssuePreview(trigger) {
+    if (Date.now() < issuePreviewSuppressUntil) return;
     window.clearTimeout(issuePreviewTimer);
     window.clearTimeout(issuePreviewCloseTimer);
     issuePreviewTimer = window.setTimeout(() => showIssuePreview(trigger), 1000);
+  }
+
+  function suppressIssuePreview() {
+    issuePreviewSuppressUntil = Date.now() + 1200;
+    window.clearTimeout(issuePreviewTimer);
   }
 
   function syncFiltersFromUrl() {
@@ -340,7 +355,18 @@ if (table) {
     if (!trigger) return;
     if (event.relatedTarget instanceof Element && trigger.contains(event.relatedTarget)) return;
     window.clearTimeout(issuePreviewTimer);
+    if (issuePreview && !issuePreview.hidden) return;
     scheduleIssuePreviewClose();
+  });
+
+  table.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest(".issue-preview-trigger")) return;
+    suppressIssuePreview();
+  });
+
+  table.addEventListener("click", (event) => {
+    if (!event.target.closest(".issue-preview-trigger")) return;
+    suppressIssuePreview();
   });
 
   window.addEventListener("resize", hideIssuePreview);
