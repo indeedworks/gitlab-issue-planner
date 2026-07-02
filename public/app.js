@@ -127,7 +127,7 @@ if (table) {
 
   function showIssuePreview(trigger) {
     const preview = ensureIssuePreview();
-    const url = trigger.dataset.issuePreviewUrl || trigger.href;
+    const url = httpsUrl(trigger.dataset.issuePreviewUrl || trigger.href);
     const title = trigger.dataset.issuePreviewTitle || trigger.textContent.trim();
     const frame = preview.querySelector(".issue-preview-frame");
     const openLink = preview.querySelector(".issue-preview-open");
@@ -137,6 +137,16 @@ if (table) {
     if (frame.src !== url) frame.src = url;
     preview.hidden = false;
     positionIssuePreview(trigger);
+  }
+
+  function httpsUrl(value) {
+    try {
+      const url = new URL(value, window.location.href);
+      url.protocol = "https:";
+      return url.toString();
+    } catch {
+      return value;
+    }
   }
 
   function hideIssuePreview() {
