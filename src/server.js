@@ -20,7 +20,7 @@ import {
   setTimeEstimate,
   updateIssue
 } from "./gitlab.js";
-import { buildLabelColumns, issueLabelMap, labelValue, scopedLabelValues, setScopedLabel } from "./labels.js";
+import { buildLabelColumns, issueLabelMap, labelValue, scopedLabelColorMap, scopedLabelValues, setScopedLabel } from "./labels.js";
 import { inferDueDate, inferPlanStart, normalizeGitLabDuration, secondsToDuration } from "./dates.js";
 import { applyHeaderFilters, buildCalendar, headerFiltersFromQuery } from "./calendar.js";
 
@@ -287,6 +287,7 @@ async function projectPlanData(req) {
   const dynamicLabelColumns = buildLabelColumns(issues, fixedLabelColumns);
   const priorities = [...new Set(issues.map((issue) => labelValue(issue.labels, "优先级")).filter(Boolean))];
   const issueStatusOptions = scopedLabelValues(projectLabels, "问题状态");
+  const issueStatusColors = scopedLabelColorMap(projectLabels, "问题状态");
   const headerFilters = headerFiltersFromQuery(req.query);
 
   return {
@@ -299,6 +300,7 @@ async function projectPlanData(req) {
     filters,
     priorities,
     issueStatusOptions,
+    issueStatusColors,
     fixedLabelColumns,
     dynamicLabelColumns
   };
@@ -417,7 +419,9 @@ app.patch(
       const issue = await getIssue(req.session, projectId, issueIid);
       const nextLabels = setScopedLabel(issue.labels || [], "问题状态", value);
       const updated = await updateIssue(req.session, projectId, issueIid, { labels: nextLabels.join(",") });
-      return res.json({ ok: true, issue: updated, value: labelValue(updated.labels || nextLabels, "问题状态") });
+      const nextValue = labelValue(updated.labels || nextLabels, "问题状态");
+      const labelColors = scopedLabelColorMap(projectLabels, "问题状态");
+      return res.json({ ok: true, issue: updated, value: nextValue, labelColor: labelColors.get(nextValue) || null });
     }
 
     res.status(400).json({ ok: false, message: "Unsupported field" });

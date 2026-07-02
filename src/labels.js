@@ -31,6 +31,27 @@ export function scopedLabelValues(labels, key) {
   )].sort((a, b) => a.localeCompare(b, "zh-Hans-CN"));
 }
 
+function validLabelColor(color) {
+  return typeof color === "string" && (/^#[0-9a-f]{3,8}$/i.test(color) || /^[a-z]+$/i.test(color));
+}
+
+export function scopedLabelColorMap(labels, key) {
+  const map = new Map();
+
+  labels.forEach((label) => {
+    if (!label || typeof label === "string") return;
+    const parsed = splitLabel(label.name || "");
+    if (parsed.kind !== "scoped" || parsed.key !== key || !parsed.value) return;
+
+    map.set(parsed.value, {
+      color: validLabelColor(label.color) ? label.color : "",
+      textColor: validLabelColor(label.text_color) ? label.text_color : ""
+    });
+  });
+
+  return map;
+}
+
 export function buildLabelColumns(issues, fixedColumns) {
   const columns = new Map();
   issues.forEach((issue) => {

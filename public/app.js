@@ -421,6 +421,10 @@ if (table) {
       if (field === "issue_status") {
         const cell = target.closest("td");
         cell.dataset.labelValue = result.value || target.value;
+        if (result.labelColor?.color) cell.style.setProperty("--issue-status-bg", result.labelColor.color);
+        else cell.style.removeProperty("--issue-status-bg");
+        if (result.labelColor?.textColor) cell.style.setProperty("--issue-status-fg", result.labelColor.textColor);
+        else cell.style.removeProperty("--issue-status-fg");
         target.dataset.empty = target.value ? "false" : "true";
         applyHeaderFilters();
       }
