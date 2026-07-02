@@ -32,7 +32,16 @@
               const planStart = inferPlanStart(issue.due_date, issue.time_stats?.time_estimate);
             %>
               <tr data-issue-iid="<%= issue.iid %>" class="<%= issue.state === "closed" ? "closed-issue" : "" %>">
-                <td class="issue-id-col"><a class="issue-link" href="<%= issue.web_url %>" target="_blank" rel="noreferrer">#<%= issue.iid %></a></td>
+                <td class="issue-id-col">
+                  <a
+                    class="issue-link issue-preview-trigger"
+                    href="<%= issue.web_url %>"
+                    target="_blank"
+                    rel="noreferrer"
+                    data-issue-preview-url="<%= issue.web_url %>"
+                    data-issue-preview-title="#<%= issue.iid %> <%= issue.title %>"
+                  >#<%= issue.iid %></a>
+                </td>
                 <td class="title-col wrap-cell">
                   <%= issue.title %>
                   <% if (issue.state === "closed") { %>

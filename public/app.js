@@ -81,9 +81,82 @@ if (table) {
   const projectId = table.dataset.projectId;
   const filterButtons = [...table.querySelectorAll(".th-filter")];
   const filterParamPrefix = "hf_";
+  let issuePreview;
+  let issuePreviewTimer;
+  let issuePreviewCloseTimer;
 
   function encodeFilterParam(key) {
     return `${filterParamPrefix}${key}`;
+  }
+
+  function ensureIssuePreview() {
+    if (issuePreview) return issuePreview;
+
+    issuePreview = document.createElement("section");
+    issuePreview.className = "issue-preview-popover";
+    issuePreview.hidden = true;
+    issuePreview.innerHTML = `
+      <div class="issue-preview-header">
+        <div class="issue-preview-title"></div>
+        <div class="issue-preview-actions">
+          <a class="issue-preview-open" href="#" target="_blank" rel="noreferrer">打开</a>
+          <button class="issue-preview-close" type="button" aria-label="关闭预览">×</button>
+        </div>
+      </div>
+      <iframe class="issue-preview-frame" title="GitLab issue preview"></iframe>
+    `;
+    document.body.append(issuePreview);
+
+    issuePreview.addEventListener("pointerenter", () => {
+      window.clearTimeout(issuePreviewCloseTimer);
+    });
+    issuePreview.addEventListener("pointerleave", scheduleIssuePreviewClose);
+    issuePreview.querySelector(".issue-preview-close").addEventListener("click", hideIssuePreview);
+    return issuePreview;
+  }
+
+  function positionIssuePreview(trigger) {
+    const preview = ensureIssuePreview();
+    const rect = trigger.getBoundingClientRect();
+    const margin = 14;
+    const preferredLeft = rect.right + 10;
+    const maxLeft = window.innerWidth - preview.offsetWidth - margin;
+    preview.style.left = `${Math.max(margin, Math.min(preferredLeft, maxLeft))}px`;
+    preview.style.top = `${margin}px`;
+  }
+
+  function showIssuePreview(trigger) {
+    const preview = ensureIssuePreview();
+    const url = trigger.dataset.issuePreviewUrl || trigger.href;
+    const title = trigger.dataset.issuePreviewTitle || trigger.textContent.trim();
+    const frame = preview.querySelector(".issue-preview-frame");
+    const openLink = preview.querySelector(".issue-preview-open");
+
+    preview.querySelector(".issue-preview-title").textContent = title;
+    openLink.href = url;
+    if (frame.src !== url) frame.src = url;
+    preview.hidden = false;
+    positionIssuePreview(trigger);
+  }
+
+  function hideIssuePreview() {
+    window.clearTimeout(issuePreviewTimer);
+    window.clearTimeout(issuePreviewCloseTimer);
+    if (issuePreview) issuePreview.hidden = true;
+  }
+
+  function scheduleIssuePreviewClose() {
+    window.clearTimeout(issuePreviewCloseTimer);
+    issuePreviewCloseTimer = window.setTimeout(() => {
+      if (issuePreview?.matches(":hover")) return;
+      hideIssuePreview();
+    }, 180);
+  }
+
+  function scheduleIssuePreview(trigger) {
+    window.clearTimeout(issuePreviewTimer);
+    window.clearTimeout(issuePreviewCloseTimer);
+    issuePreviewTimer = window.setTimeout(() => showIssuePreview(trigger), 1000);
   }
 
   function syncFiltersFromUrl() {
@@ -244,6 +317,25 @@ if (table) {
   document.addEventListener("click", (event) => {
     if (!filterPopover || filterPopover.contains(event.target)) return;
     closeFilterPopover();
+  });
+
+  table.addEventListener("pointerover", (event) => {
+    const trigger = event.target.closest(".issue-preview-trigger");
+    if (!trigger || !table.contains(trigger)) return;
+    scheduleIssuePreview(trigger);
+  });
+
+  table.addEventListener("pointerout", (event) => {
+    const trigger = event.target.closest(".issue-preview-trigger");
+    if (!trigger) return;
+    if (event.relatedTarget instanceof Element && trigger.contains(event.relatedTarget)) return;
+    window.clearTimeout(issuePreviewTimer);
+    scheduleIssuePreviewClose();
+  });
+
+  window.addEventListener("resize", hideIssuePreview);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideIssuePreview();
   });
 
   topbarFilterControls?.addEventListener("submit", () => {
