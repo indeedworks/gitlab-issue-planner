@@ -1001,14 +1001,7 @@ select:focus {
 }
 
 .issue-status-cell {
-  background: var(--issue-status-bg, transparent);
   color: var(--issue-status-fg, var(--text));
-}
-
-.issue-table tr:hover td.issue-status-cell,
-.issue-table tr.closed-issue td.issue-status-cell,
-.issue-table tr.closed-issue:hover td.issue-status-cell {
-  background: var(--issue-status-bg, transparent);
 }
 
 .issue-status-cell .issue-status-select {
@@ -1044,6 +1037,16 @@ select.editable-cell:disabled {
 
 .issue-status-cell .issue-status-select[data-empty="true"]:disabled {
   color: transparent;
+}
+
+.issue-status-cell.editing-cell {
+  background: #eef6ff !important;
+  color: var(--text);
+}
+
+.issue-status-cell.editing-cell .issue-status-select {
+  color: var(--text);
+  background: white;
 }
 
 .editing-cell {

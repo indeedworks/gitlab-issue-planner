@@ -67,7 +67,7 @@
                 <td
                   class="label-col compact-label-col wrap-cell issue-status-cell"
                   data-label-value="<%= currentIssueStatus %>"
-                  style="<%= currentIssueStatusColor.color ? `--issue-status-bg: ${currentIssueStatusColor.color};` : "" %><%= currentIssueStatusColor.textColor ? ` --issue-status-fg: ${currentIssueStatusColor.textColor};` : "" %>"
+                  style="<%= currentIssueStatusColor.color ? `--issue-status-fg: ${currentIssueStatusColor.color};` : "" %>"
                 >
                   <select class="cell-select issue-status-select editable-cell" data-field="issue_status" data-empty="<%= currentIssueStatus ? "false" : "true" %>" disabled>
                     <option value="" <%= currentIssueStatus ? "" : "selected" %>>无</option>
