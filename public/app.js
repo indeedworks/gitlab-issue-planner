@@ -5,6 +5,7 @@ const userMenuPopover = document.querySelector(".user-menu-popover");
 const topbarFilterControls = document.querySelector(".topbar-filter-controls");
 const modeLinks = [...document.querySelectorAll("[data-mode-link]")];
 const newIssueLink = document.querySelector("[data-new-issue-link]");
+const acceptanceFilterLink = document.querySelector("[data-acceptance-filter]");
 const issueCount = document.querySelector("[data-issue-count]");
 let filterPopover;
 const activeFilters = new Map();
@@ -206,6 +207,19 @@ if (table) {
     updateModeLinks();
   }
 
+  function applyAcceptanceFilter() {
+    const author = acceptanceFilterLink?.dataset.acceptanceAuthor?.trim();
+    const status = acceptanceFilterLink?.dataset.acceptanceStatus?.trim();
+    if (!author || !status) return;
+
+    activeFilters.clear();
+    activeFilters.set("发现者", new Set([author]));
+    activeFilters.set("问题状态", new Set([status]));
+    closeFilterPopover();
+    applyHeaderFilters();
+    syncFiltersToUrl();
+  }
+
   function appendHeaderFiltersToForm(form) {
     form.querySelectorAll("[data-header-filter-hidden]").forEach((input) => input.remove());
     form.querySelectorAll('[data-preserved-query="true"]').forEach((input) => {
@@ -337,6 +351,11 @@ if (table) {
       event.stopPropagation();
       renderFilterPopover(button);
     });
+  });
+
+  acceptanceFilterLink?.addEventListener("click", (event) => {
+    event.preventDefault();
+    applyAcceptanceFilter();
   });
 
   document.addEventListener("click", (event) => {

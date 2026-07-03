@@ -53,9 +53,11 @@
       <% } else { %>
         <% if (user) { %>
           <a
-            class="secondary-action compact-action quick-filter-action <%= isAcceptanceIssueFilterActive ? "active" : "" %>"
+            class="secondary-action compact-action"
+            data-acceptance-filter
+            data-acceptance-author="<%= acceptanceIssueAuthor %>"
+            data-acceptance-status="<%= acceptanceIssueStatus %>"
             href="/projects/<%= encodeURIComponent(project.id) %><%= acceptanceIssueQueryString %>"
-            aria-pressed="<%= isAcceptanceIssueFilterActive ? "true" : "false" %>"
           >待验收</a>
         <% } %>
         <a class="secondary-action compact-action" data-mode-link data-mode-base="/projects/<%= encodeURIComponent(project.id) %>/calendar" href="/projects/<%= encodeURIComponent(project.id) %>/calendar<%= currentQueryString %>">日历模式</a>
