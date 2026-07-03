@@ -273,6 +273,12 @@ button[type="submit"]:hover {
   padding: 6px 10px;
 }
 
+.quick-filter-action.active {
+  color: white;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
 .user-menu {
   position: relative;
 }

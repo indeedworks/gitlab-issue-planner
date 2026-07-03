@@ -58,11 +58,37 @@ app.use(
 );
 
 app.use((req, res, next) => {
+  const acceptanceIssueAuthor = req.session.user?.name || req.session.user?.username || "";
+  const acceptanceIssueStatus = "提交测试";
+  const acceptanceIssueParams = new URLSearchParams(req.query);
+  [...acceptanceIssueParams.keys()].forEach((key) => {
+    if (key.startsWith("hf_")) acceptanceIssueParams.delete(key);
+  });
+  if (acceptanceIssueAuthor) {
+    acceptanceIssueParams.set("hf_发现者", acceptanceIssueAuthor);
+    acceptanceIssueParams.set("hf_问题状态", acceptanceIssueStatus);
+  }
+  const acceptanceIssueQuery = acceptanceIssueParams.toString();
+  const currentHeaderValues = (key) => {
+    const value = req.query[key];
+    const values = Array.isArray(value) ? value : [value];
+    return values
+      .flatMap((item) => String(item || "").split(","))
+      .map((item) => item.trim())
+      .filter(Boolean);
+  };
+
   res.locals.user = req.session.user;
   res.locals.gitlabBaseUrl = config.gitlabBaseUrl;
   res.locals.missingConfig = missingConfig;
   res.locals.currentQueryString = req.url.includes("?") ? `?${req.url.split("?")[1]}` : "";
   res.locals.isCalendarMode = req.path.endsWith("/calendar");
+  res.locals.acceptanceIssueQueryString = acceptanceIssueQuery ? `?${acceptanceIssueQuery}` : "";
+  res.locals.isAcceptanceIssueFilterActive = Boolean(
+    acceptanceIssueAuthor
+      && currentHeaderValues("hf_发现者").includes(acceptanceIssueAuthor)
+      && currentHeaderValues("hf_问题状态").includes(acceptanceIssueStatus)
+  );
   res.locals.preservedTopbarParams = Object.entries(req.query)
     .filter(([key]) => !["milestone", "priority", "orderBy", "includeClosed"].includes(key))
     .flatMap(([key, value]) => (Array.isArray(value) ? value : [value]).map((item) => [key, item]));

@@ -51,6 +51,13 @@
       <% if (typeof isCalendarMode !== "undefined" && isCalendarMode) { %>
         <a class="secondary-action compact-action" data-mode-link data-mode-base="/projects/<%= encodeURIComponent(project.id) %>" href="/projects/<%= encodeURIComponent(project.id) %><%= currentQueryString %>">列表模式</a>
       <% } else { %>
+        <% if (user) { %>
+          <a
+            class="secondary-action compact-action quick-filter-action <%= isAcceptanceIssueFilterActive ? "active" : "" %>"
+            href="/projects/<%= encodeURIComponent(project.id) %><%= acceptanceIssueQueryString %>"
+            aria-pressed="<%= isAcceptanceIssueFilterActive ? "true" : "false" %>"
+          >待验收</a>
+        <% } %>
         <a class="secondary-action compact-action" data-mode-link data-mode-base="/projects/<%= encodeURIComponent(project.id) %>/calendar" href="/projects/<%= encodeURIComponent(project.id) %>/calendar<%= currentQueryString %>">日历模式</a>
       <% } %>
       <a class="secondary-action compact-action" data-new-issue-link href="<%= project.web_url %>/-/issues/new" target="_blank" rel="noreferrer">新建</a>
