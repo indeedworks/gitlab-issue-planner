@@ -55,10 +55,10 @@
           <a
             class="secondary-action compact-action"
             data-acceptance-filter
-            data-acceptance-author="<%= acceptanceIssueAuthor %>"
+            data-current-user-filter-name="<%= currentUserFilterName %>"
             data-acceptance-status="<%= acceptanceIssueStatus %>"
             href="/projects/<%= encodeURIComponent(project.id) %><%= acceptanceIssueQueryString %>"
-          >待验收</a>
+          >待我验收/测试</a>
         <% } %>
         <a class="secondary-action compact-action" data-mode-link data-mode-base="/projects/<%= encodeURIComponent(project.id) %>/calendar" href="/projects/<%= encodeURIComponent(project.id) %>/calendar<%= currentQueryString %>">日历模式</a>
       <% } %>

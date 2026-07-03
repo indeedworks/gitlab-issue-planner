@@ -14,7 +14,7 @@ export function issueFilterValues(issue, key) {
   return values.filter(Boolean);
 }
 
-export function headerFiltersFromQuery(query) {
+export function headerFiltersFromQuery(query, currentUserName = "") {
   const filters = new Map();
 
   Object.entries(query).forEach(([key, value]) => {
@@ -26,7 +26,11 @@ export function headerFiltersFromQuery(query) {
       .map((item) => item.trim())
       .filter(Boolean);
 
-    if (selected.length) filters.set(labelKey, new Set(selected));
+    const normalized = selected.map((item) => (
+      labelKey === "发现者" && item === "我" && currentUserName ? currentUserName : item
+    ));
+
+    if (normalized.length) filters.set(labelKey, new Set(normalized));
   });
 
   return filters;

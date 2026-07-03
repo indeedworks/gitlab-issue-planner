@@ -65,7 +65,7 @@ app.use((req, res, next) => {
     if (key.startsWith("hf_")) acceptanceIssueParams.delete(key);
   });
   if (acceptanceIssueAuthor) {
-    acceptanceIssueParams.set("hf_发现者", acceptanceIssueAuthor);
+    acceptanceIssueParams.set("hf_发现者", "我");
     acceptanceIssueParams.set("hf_问题状态", acceptanceIssueStatus);
   }
   const acceptanceIssueQuery = acceptanceIssueParams.toString();
@@ -75,7 +75,7 @@ app.use((req, res, next) => {
   res.locals.missingConfig = missingConfig;
   res.locals.currentQueryString = req.url.includes("?") ? `?${req.url.split("?")[1]}` : "";
   res.locals.isCalendarMode = req.path.endsWith("/calendar");
-  res.locals.acceptanceIssueAuthor = acceptanceIssueAuthor;
+  res.locals.currentUserFilterName = acceptanceIssueAuthor;
   res.locals.acceptanceIssueStatus = acceptanceIssueStatus;
   res.locals.acceptanceIssueQueryString = acceptanceIssueQuery ? `?${acceptanceIssueQuery}` : "";
   res.locals.preservedTopbarParams = Object.entries(req.query)
@@ -303,7 +303,7 @@ async function projectPlanData(req) {
   const priorities = [...new Set(issues.map((issue) => labelValue(issue.labels, "优先级")).filter(Boolean))];
   const issueStatusOptions = scopedLabelValues(projectLabels, "问题状态");
   const issueStatusColors = scopedLabelColorMap(projectLabels, "问题状态");
-  const headerFilters = headerFiltersFromQuery(req.query);
+  const headerFilters = headerFiltersFromQuery(req.query, req.session.user?.name || req.session.user?.username || "");
 
   return {
     project,

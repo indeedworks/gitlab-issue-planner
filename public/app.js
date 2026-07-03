@@ -87,9 +87,20 @@ if (table) {
   let issuePreviewTimer;
   let issuePreviewCloseTimer;
   let issuePreviewSuppressUntil = 0;
+  let acceptanceFilterBackup;
+  let acceptanceFilterActive = false;
 
   function encodeFilterParam(key) {
     return `${filterParamPrefix}${key}`;
+  }
+
+  function cloneFilters(filters) {
+    return new Map([...filters.entries()].map(([key, selected]) => [key, new Set(selected)]));
+  }
+
+  function currentHeaderParams() {
+    const params = new URLSearchParams(window.location.search);
+    return [...params.entries()].filter(([key]) => key.startsWith(filterParamPrefix));
   }
 
   function ensureIssuePreview() {
@@ -190,34 +201,72 @@ if (table) {
     filterButtons.forEach((button) => {
       const key = button.dataset.labelFilter;
       const values = params.getAll(encodeFilterParam(key)).flatMap((value) => value.split(","));
-      const selected = values.map((value) => value.trim()).filter(Boolean);
+      const selected = values
+        .map((value) => value.trim())
+        .filter(Boolean)
+        .map((value) => (key === "发现者" && value === "我" ? acceptanceFilterLink?.dataset.currentUserFilterName || value : value));
       if (selected.length) activeFilters.set(key, new Set(selected));
     });
   }
 
-  function syncFiltersToUrl() {
+  function syncFiltersToUrl(options = {}) {
     const url = new URL(window.location.href);
     [...url.searchParams.keys()].forEach((key) => {
       if (key.startsWith(filterParamPrefix)) url.searchParams.delete(key);
     });
-    activeFilters.forEach((selected, key) => {
-      if (selected.size) url.searchParams.set(encodeFilterParam(key), [...selected].join(","));
-    });
+    if (options.headerParams) {
+      options.headerParams.forEach(([key, value]) => {
+        url.searchParams.append(key, value);
+      });
+    } else {
+      activeFilters.forEach((selected, key) => {
+        if (selected.size) url.searchParams.set(encodeFilterParam(key), [...selected].join(","));
+      });
+      if (options.useCurrentUserAlias) {
+        url.searchParams.set(encodeFilterParam("发现者"), "我");
+      }
+    }
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     updateModeLinks();
   }
 
+  function updateAcceptanceFilterLink() {
+    if (!acceptanceFilterLink) return;
+    acceptanceFilterLink.textContent = acceptanceFilterActive ? "返回" : "待我验收/测试";
+  }
+
   function applyAcceptanceFilter() {
-    const author = acceptanceFilterLink?.dataset.acceptanceAuthor?.trim();
+    const author = acceptanceFilterLink?.dataset.currentUserFilterName?.trim();
     const status = acceptanceFilterLink?.dataset.acceptanceStatus?.trim();
     if (!author || !status) return;
 
+    if (acceptanceFilterActive) {
+      activeFilters.clear();
+      acceptanceFilterBackup?.filters.forEach((selected, key) => {
+        activeFilters.set(key, new Set(selected));
+      });
+      const headerParams = acceptanceFilterBackup?.headerParams || [];
+      acceptanceFilterBackup = undefined;
+      acceptanceFilterActive = false;
+      closeFilterPopover();
+      applyHeaderFilters();
+      syncFiltersToUrl({ headerParams });
+      updateAcceptanceFilterLink();
+      return;
+    }
+
+    acceptanceFilterBackup = {
+      filters: cloneFilters(activeFilters),
+      headerParams: currentHeaderParams()
+    };
+    acceptanceFilterActive = true;
     activeFilters.clear();
     activeFilters.set("发现者", new Set([author]));
     activeFilters.set("问题状态", new Set([status]));
     closeFilterPopover();
     applyHeaderFilters();
-    syncFiltersToUrl();
+    syncFiltersToUrl({ useCurrentUserAlias: true });
+    updateAcceptanceFilterLink();
   }
 
   function appendHeaderFiltersToForm(form) {
@@ -230,7 +279,7 @@ if (table) {
       const input = document.createElement("input");
       input.type = "hidden";
       input.name = encodeFilterParam(key);
-      input.value = [...selected].join(",");
+      input.value = acceptanceFilterActive && key === "发现者" ? "我" : [...selected].join(",");
       input.dataset.headerFilterHidden = "true";
       form.append(input);
     });
