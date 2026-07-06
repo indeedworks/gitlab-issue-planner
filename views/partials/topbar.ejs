@@ -3,7 +3,12 @@
     <a class="brand" href="/">GitLab Plan</a>
     <% if (typeof project !== "undefined" && project) { %>
       <span class="topbar-divider"></span>
-      <a class="back-link" href="/">项目</a>
+      <a
+        class="back-link issue-preview-trigger"
+        href="<%= project.web_url %>/-/wikis/home"
+        data-issue-preview-url="<%= project.web_url %>/-/wikis/home"
+        data-issue-preview-title="<%= project.name_with_namespace %> Wiki"
+      >项目</a>
       <a class="topbar-title" href="<%= project.web_url %>/-/issues" target="_blank" rel="noreferrer"><%= project.name_with_namespace %></a>
       <span class="issue-count" data-issue-count><%= typeof issues !== "undefined" ? issues.length : 0 %> 个 issues</span>
     <% } %>

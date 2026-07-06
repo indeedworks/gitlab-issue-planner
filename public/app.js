@@ -9,6 +9,11 @@ const acceptanceFilterLink = document.querySelector("[data-acceptance-filter]");
 const issueCount = document.querySelector("[data-issue-count]");
 let filterPopover;
 const activeFilters = new Map();
+let issuePreview;
+let issuePreviewOverlay;
+let issuePreviewTimer;
+let issuePreviewCloseTimer;
+let issuePreviewSuppressUntil = 0;
 
 function showToast(message, kind = "ok") {
   if (!toast) return;
@@ -19,6 +24,103 @@ function showToast(message, kind = "ok") {
   showToast.timer = window.setTimeout(() => {
     toast.hidden = true;
   }, 2200);
+}
+
+function ensureIssuePreview() {
+  if (issuePreview) return issuePreview;
+
+  issuePreviewOverlay = document.createElement("div");
+  issuePreviewOverlay.className = "issue-preview-overlay";
+  issuePreviewOverlay.hidden = true;
+  issuePreviewOverlay.addEventListener("click", hideIssuePreview);
+  document.body.append(issuePreviewOverlay);
+
+  issuePreview = document.createElement("section");
+  issuePreview.className = "issue-preview-popover";
+  issuePreview.hidden = true;
+  issuePreview.innerHTML = `
+    <div class="issue-preview-header">
+      <div class="issue-preview-title"></div>
+      <div class="issue-preview-actions">
+        <a class="issue-preview-open" href="#" target="_blank" rel="noreferrer">打开</a>
+        <button class="issue-preview-close" type="button" aria-label="关闭预览">×</button>
+      </div>
+    </div>
+    <iframe class="issue-preview-frame" title="GitLab preview"></iframe>
+  `;
+  document.body.append(issuePreview);
+
+  issuePreview.addEventListener("pointerenter", () => {
+    window.clearTimeout(issuePreviewCloseTimer);
+  });
+  issuePreview.querySelector(".issue-preview-close").addEventListener("click", hideIssuePreview);
+  return issuePreview;
+}
+
+function positionIssuePreview(trigger) {
+  const preview = ensureIssuePreview();
+  const rect = trigger.getBoundingClientRect();
+  const margin = 14;
+  const preferredLeft = rect.right + 10;
+  const maxLeft = window.innerWidth - preview.offsetWidth - margin;
+  preview.style.left = `${Math.max(margin, Math.min(preferredLeft, maxLeft))}px`;
+  preview.style.top = `${margin}px`;
+}
+
+function showIssuePreview(trigger) {
+  const preview = ensureIssuePreview();
+  const url = httpsUrl(trigger.dataset.issuePreviewUrl || trigger.href);
+  const title = trigger.dataset.issuePreviewTitle || trigger.textContent.trim();
+  const frame = preview.querySelector(".issue-preview-frame");
+  const openLink = preview.querySelector(".issue-preview-open");
+
+  preview.querySelector(".issue-preview-title").textContent = title;
+  openLink.href = url;
+  if (frame.src !== url) frame.src = url;
+  issuePreviewOverlay.hidden = false;
+  preview.hidden = false;
+  positionIssuePreview(trigger);
+}
+
+function httpsUrl(value) {
+  try {
+    const url = new URL(value, window.location.href);
+    url.protocol = "https:";
+    return url.toString();
+  } catch {
+    return value;
+  }
+}
+
+function hideIssuePreview() {
+  window.clearTimeout(issuePreviewTimer);
+  window.clearTimeout(issuePreviewCloseTimer);
+  if (issuePreviewOverlay) issuePreviewOverlay.hidden = true;
+  if (issuePreview) issuePreview.hidden = true;
+}
+
+function scheduleIssuePreviewClose() {
+  window.clearTimeout(issuePreviewCloseTimer);
+  issuePreviewCloseTimer = window.setTimeout(() => {
+    if (issuePreview?.matches(":hover")) return;
+    hideIssuePreview();
+  }, 180);
+}
+
+function scheduleIssuePreview(trigger) {
+  if (Date.now() < issuePreviewSuppressUntil) return;
+  window.clearTimeout(issuePreviewTimer);
+  window.clearTimeout(issuePreviewCloseTimer);
+  issuePreviewTimer = window.setTimeout(() => showIssuePreview(trigger), 1000);
+}
+
+function suppressIssuePreview() {
+  issuePreviewSuppressUntil = Date.now() + 1200;
+  window.clearTimeout(issuePreviewTimer);
+}
+
+function previewTriggerFromEvent(event) {
+  return event.target instanceof Element ? event.target.closest(".issue-preview-trigger") : null;
 }
 
 async function patchIssue(projectId, issueIid, field, value) {
@@ -78,15 +180,40 @@ document.addEventListener("keydown", (event) => {
   window.open(newIssueLink.href, "_blank", "noopener");
 });
 
+document.addEventListener("pointerover", (event) => {
+  const trigger = previewTriggerFromEvent(event);
+  if (!trigger) return;
+  scheduleIssuePreview(trigger);
+});
+
+document.addEventListener("pointerout", (event) => {
+  const trigger = previewTriggerFromEvent(event);
+  if (!trigger) return;
+  if (event.relatedTarget instanceof Element && trigger.contains(event.relatedTarget)) return;
+  window.clearTimeout(issuePreviewTimer);
+  if (issuePreview && !issuePreview.hidden) return;
+  scheduleIssuePreviewClose();
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (!previewTriggerFromEvent(event)) return;
+  suppressIssuePreview();
+});
+
+document.addEventListener("click", (event) => {
+  if (!previewTriggerFromEvent(event)) return;
+  suppressIssuePreview();
+});
+
+window.addEventListener("resize", hideIssuePreview);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") hideIssuePreview();
+});
+
 if (table) {
   const projectId = table.dataset.projectId;
   const filterButtons = [...table.querySelectorAll(".th-filter")];
   const filterParamPrefix = "hf_";
-  let issuePreview;
-  let issuePreviewOverlay;
-  let issuePreviewTimer;
-  let issuePreviewCloseTimer;
-  let issuePreviewSuppressUntil = 0;
   let acceptanceFilterBackup;
   let acceptanceFilterActive = false;
 
@@ -101,99 +228,6 @@ if (table) {
   function currentHeaderParams() {
     const params = new URLSearchParams(window.location.search);
     return [...params.entries()].filter(([key]) => key.startsWith(filterParamPrefix));
-  }
-
-  function ensureIssuePreview() {
-    if (issuePreview) return issuePreview;
-
-    issuePreviewOverlay = document.createElement("div");
-    issuePreviewOverlay.className = "issue-preview-overlay";
-    issuePreviewOverlay.hidden = true;
-    issuePreviewOverlay.addEventListener("click", hideIssuePreview);
-    document.body.append(issuePreviewOverlay);
-
-    issuePreview = document.createElement("section");
-    issuePreview.className = "issue-preview-popover";
-    issuePreview.hidden = true;
-    issuePreview.innerHTML = `
-      <div class="issue-preview-header">
-        <div class="issue-preview-title"></div>
-        <div class="issue-preview-actions">
-          <a class="issue-preview-open" href="#" target="_blank" rel="noreferrer">打开</a>
-          <button class="issue-preview-close" type="button" aria-label="关闭预览">×</button>
-        </div>
-      </div>
-      <iframe class="issue-preview-frame" title="GitLab issue preview"></iframe>
-    `;
-    document.body.append(issuePreview);
-
-    issuePreview.addEventListener("pointerenter", () => {
-      window.clearTimeout(issuePreviewCloseTimer);
-    });
-    issuePreview.querySelector(".issue-preview-close").addEventListener("click", hideIssuePreview);
-    return issuePreview;
-  }
-
-  function positionIssuePreview(trigger) {
-    const preview = ensureIssuePreview();
-    const rect = trigger.getBoundingClientRect();
-    const margin = 14;
-    const preferredLeft = rect.right + 10;
-    const maxLeft = window.innerWidth - preview.offsetWidth - margin;
-    preview.style.left = `${Math.max(margin, Math.min(preferredLeft, maxLeft))}px`;
-    preview.style.top = `${margin}px`;
-  }
-
-  function showIssuePreview(trigger) {
-    const preview = ensureIssuePreview();
-    const url = httpsUrl(trigger.dataset.issuePreviewUrl || trigger.href);
-    const title = trigger.dataset.issuePreviewTitle || trigger.textContent.trim();
-    const frame = preview.querySelector(".issue-preview-frame");
-    const openLink = preview.querySelector(".issue-preview-open");
-
-    preview.querySelector(".issue-preview-title").textContent = title;
-    openLink.href = url;
-    if (frame.src !== url) frame.src = url;
-    issuePreviewOverlay.hidden = false;
-    preview.hidden = false;
-    positionIssuePreview(trigger);
-  }
-
-  function httpsUrl(value) {
-    try {
-      const url = new URL(value, window.location.href);
-      url.protocol = "https:";
-      return url.toString();
-    } catch {
-      return value;
-    }
-  }
-
-  function hideIssuePreview() {
-    window.clearTimeout(issuePreviewTimer);
-    window.clearTimeout(issuePreviewCloseTimer);
-    if (issuePreviewOverlay) issuePreviewOverlay.hidden = true;
-    if (issuePreview) issuePreview.hidden = true;
-  }
-
-  function scheduleIssuePreviewClose() {
-    window.clearTimeout(issuePreviewCloseTimer);
-    issuePreviewCloseTimer = window.setTimeout(() => {
-      if (issuePreview?.matches(":hover")) return;
-      hideIssuePreview();
-    }, 180);
-  }
-
-  function scheduleIssuePreview(trigger) {
-    if (Date.now() < issuePreviewSuppressUntil) return;
-    window.clearTimeout(issuePreviewTimer);
-    window.clearTimeout(issuePreviewCloseTimer);
-    issuePreviewTimer = window.setTimeout(() => showIssuePreview(trigger), 1000);
-  }
-
-  function suppressIssuePreview() {
-    issuePreviewSuppressUntil = Date.now() + 1200;
-    window.clearTimeout(issuePreviewTimer);
   }
 
   function syncFiltersFromUrl() {
@@ -410,36 +444,6 @@ if (table) {
   document.addEventListener("click", (event) => {
     if (!filterPopover || filterPopover.contains(event.target)) return;
     closeFilterPopover();
-  });
-
-  table.addEventListener("pointerover", (event) => {
-    const trigger = event.target.closest(".issue-preview-trigger");
-    if (!trigger || !table.contains(trigger)) return;
-    scheduleIssuePreview(trigger);
-  });
-
-  table.addEventListener("pointerout", (event) => {
-    const trigger = event.target.closest(".issue-preview-trigger");
-    if (!trigger) return;
-    if (event.relatedTarget instanceof Element && trigger.contains(event.relatedTarget)) return;
-    window.clearTimeout(issuePreviewTimer);
-    if (issuePreview && !issuePreview.hidden) return;
-    scheduleIssuePreviewClose();
-  });
-
-  table.addEventListener("pointerdown", (event) => {
-    if (!event.target.closest(".issue-preview-trigger")) return;
-    suppressIssuePreview();
-  });
-
-  table.addEventListener("click", (event) => {
-    if (!event.target.closest(".issue-preview-trigger")) return;
-    suppressIssuePreview();
-  });
-
-  window.addEventListener("resize", hideIssuePreview);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") hideIssuePreview();
   });
 
   topbarFilterControls?.addEventListener("submit", () => {
