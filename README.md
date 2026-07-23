@@ -36,6 +36,18 @@ npm run dev
 npx puppeteer browsers install chrome --install-deps
 ```
 
+PDF 中的 Emoji 依赖系统 Emoji 字体。服务器需要安装对应字体并刷新字体缓存：
+
+```bash
+# AlmaLinux / RHEL / CentOS
+sudo dnf install -y google-noto-color-emoji-fonts
+sudo fc-cache -f
+
+# Debian / Ubuntu
+sudo apt-get install -y fonts-noto-color-emoji
+sudo fc-cache -f
+```
+
 ## Linux 后台启动和停止
 
 ```bash

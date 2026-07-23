@@ -21,6 +21,8 @@ const issue = {
 ![外部图片](https://outside.example.com/image.png)
 
 [汇总文件](/uploads/23af986eed2f8933993f1ffcfb6028f4/00汇总文件-20260706.xlsx)
+
+支持 Emoji：👍 🚀 ✅
   `,
   author: { name: "创建人" },
   assignees: [],
@@ -58,6 +60,8 @@ test("buildIssuePdfHtml sanitizes markdown and restricts embedded images to GitL
     /href="https:\/\/gitlab\.example\.com\/group\/project\/uploads\/23af986eed2f8933993f1ffcfb6028f4\/00%E6%B1%87%E6%80%BB%E6%96%87%E4%BB%B6-20260706\.xlsx"/
   );
   assert.match(html, /<strong>已验证<\/strong>/);
+  assert.match(html, /支持 Emoji：👍 🚀 ✅/);
+  assert.match(html, /"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji"/);
 });
 
 test("generateIssuePdf renders authenticated GitLab images into an A4 PDF", async (context) => {

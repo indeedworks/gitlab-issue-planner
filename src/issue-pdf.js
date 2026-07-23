@@ -172,7 +172,7 @@ export function buildIssuePdfHtml({ issue, notes, project, gitlabBaseUrl, export
     <style>
       @page { size: A4; margin: 18mm 16mm 20mm; }
       * { box-sizing: border-box; }
-      html { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "Heiti SC", sans-serif; color: #1f2937; }
+      html { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "Heiti SC", "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; color: #1f2937; }
       body { margin: 0; font-size: 12px; line-height: 1.65; }
       a { color: #1d4ed8; text-decoration: none; overflow-wrap: anywhere; }
       .document-header { padding-bottom: 18px; border-bottom: 2px solid #6d28d9; }
