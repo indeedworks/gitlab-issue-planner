@@ -439,6 +439,14 @@ app.patch(
       return res.json({ ok: true, issue: updated, value: nextValue, labelColor: labelColors.get(nextValue) || null });
     }
 
+    if (field === "state_event") {
+      if (!["close", "reopen"].includes(value)) {
+        return res.status(400).json({ ok: false, message: "Unsupported issue state event" });
+      }
+      const updated = await updateIssue(req.session, projectId, issueIid, { state_event: value });
+      return res.json({ ok: true, issue: updated });
+    }
+
     res.status(400).json({ ok: false, message: "Unsupported field" });
   })
 );

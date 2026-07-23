@@ -740,11 +740,31 @@ select:focus {
   background: #eef2f7;
 }
 
+.issue-table tr.selected-issue td,
+.issue-table tr.selected-issue:hover td,
+.issue-table tr.closed-issue.selected-issue td,
+.issue-table tr.closed-issue.selected-issue:hover td {
+  background: #dbeafe;
+}
+
+.issue-table tr.selected-issue td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.issue-table tr.issue-state-saving td {
+  opacity: 0.58;
+}
+
 .title-col {
   width: 480px;
   overflow-wrap: anywhere;
   word-break: break-word;
   line-height: 1.35;
+}
+
+.issue-title-cell {
+  cursor: default;
+  user-select: none;
 }
 
 .issue-id-col {
@@ -1074,6 +1094,36 @@ select.editable-cell:disabled {
 
 .toast.error {
   background: var(--danger);
+}
+
+.issue-context-menu {
+  position: fixed;
+  z-index: 140;
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.issue-context-menu button {
+  width: 100%;
+  min-height: 32px;
+  display: block;
+  padding: 7px 10px;
+  color: var(--text);
+  background: transparent;
+  border-color: transparent;
+  text-align: left;
+  font-size: 12px;
+}
+
+.issue-context-menu button:hover,
+.issue-context-menu button:focus-visible {
+  color: var(--accent-strong);
+  background: #eff6ff;
+  outline: none;
 }
 
 .filter-popover {

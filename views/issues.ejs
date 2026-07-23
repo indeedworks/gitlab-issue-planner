@@ -33,7 +33,14 @@
               const currentIssueStatus = labelValue(issue.labels || [], "问题状态");
               const currentIssueStatusColor = issueStatusColors.get(currentIssueStatus) || {};
             %>
-              <tr data-issue-iid="<%= issue.iid %>" class="<%= issue.state === "closed" ? "closed-issue" : "" %>">
+              <tr
+                data-issue-iid="<%= issue.iid %>"
+                data-issue-title="<%= issue.title %>"
+                data-issue-url="<%= issue.web_url %>"
+                data-issue-assignees="<%= (issue.assignees || []).map((assignee) => assignee.name).join("、") || "未分配" %>"
+                data-issue-state="<%= issue.state %>"
+                class="<%= issue.state === "closed" ? "closed-issue" : "" %>"
+              >
                 <td class="issue-id-col">
                   <a
                     class="issue-link issue-preview-trigger"
@@ -44,8 +51,8 @@
                     data-issue-preview-title="#<%= issue.iid %> <%= issue.title %>"
                   >#<%= issue.iid %></a>
                 </td>
-                <td class="title-col wrap-cell">
-                  <%= issue.title %>
+                <td class="title-col wrap-cell issue-title-cell">
+                  <span class="issue-title-text"><%= issue.title %></span>
                   <% if (issue.state === "closed") { %>
                     <span class="issue-state-badge">已关闭</span>
                   <% } %>

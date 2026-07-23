@@ -216,6 +216,8 @@ if (table) {
   const filterParamPrefix = "hf_";
   let acceptanceFilterBackup;
   let acceptanceFilterActive = false;
+  let issueSelectionAnchor;
+  let issueContextMenu;
 
   function encodeFilterParam(key) {
     return `${filterParamPrefix}${key}`;
@@ -429,6 +431,187 @@ if (table) {
     control.closest("td")?.classList.toggle("editing-cell", enabled);
   }
 
+  function issueRows() {
+    return [...table.tBodies[0].rows];
+  }
+
+  function selectedIssueRows() {
+    return issueRows().filter((row) => row.classList.contains("selected-issue"));
+  }
+
+  function setIssueSelected(row, selected) {
+    row.classList.toggle("selected-issue", selected);
+    row.setAttribute("aria-selected", String(selected));
+  }
+
+  function clearIssueSelection() {
+    selectedIssueRows().forEach((row) => setIssueSelected(row, false));
+  }
+
+  function selectIssueRange(row, additive) {
+    const rows = issueRows().filter((candidate) => !candidate.hidden);
+    const anchorIndex = rows.indexOf(issueSelectionAnchor);
+    const rowIndex = rows.indexOf(row);
+    if (anchorIndex < 0 || rowIndex < 0) {
+      if (!additive) clearIssueSelection();
+      setIssueSelected(row, true);
+      return;
+    }
+
+    if (!additive) clearIssueSelection();
+    const [start, end] = anchorIndex < rowIndex ? [anchorIndex, rowIndex] : [rowIndex, anchorIndex];
+    rows.slice(start, end + 1).forEach((candidate) => setIssueSelected(candidate, true));
+  }
+
+  function closeIssueContextMenu() {
+    issueContextMenu?.remove();
+    issueContextMenu = undefined;
+  }
+
+  async function writeClipboard(text) {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.append(textarea);
+    textarea.select();
+    const copied = document.execCommand("copy");
+    textarea.remove();
+    if (!copied) throw new Error("复制失败，请检查浏览器剪贴板权限");
+  }
+
+  async function copySelectedIssueLinks(rows) {
+    const text = rows
+      .map((row) => `${row.dataset.issueTitle}-${row.dataset.issueAssignees || "未分配"}\n${row.dataset.issueUrl}`)
+      .join("\n\n");
+    await writeClipboard(text);
+    showToast(`已复制 ${rows.length} 个 Issues`);
+  }
+
+  function updateIssueRowState(row, state) {
+    const closed = state === "closed";
+    row.dataset.issueState = state;
+    row.classList.toggle("closed-issue", closed);
+
+    const titleCell = row.querySelector(".issue-title-cell");
+    let badge = titleCell?.querySelector(".issue-state-badge");
+    if (closed && titleCell && !badge) {
+      badge = document.createElement("span");
+      badge.className = "issue-state-badge";
+      badge.textContent = "已关闭";
+      titleCell.append(" ", badge);
+    } else if (!closed) {
+      badge?.remove();
+    }
+  }
+
+  async function changeSelectedIssueStates(rows, stateEvent) {
+    const targetState = stateEvent === "close" ? "closed" : "opened";
+    const applicableRows = rows.filter((row) => row.dataset.issueState !== targetState);
+    if (!applicableRows.length) return;
+
+    closeIssueContextMenu();
+    applicableRows.forEach((row) => row.classList.add("issue-state-saving"));
+    const results = new Array(applicableRows.length);
+    let nextIndex = 0;
+    async function updateNextIssue() {
+      while (nextIndex < applicableRows.length) {
+        const index = nextIndex;
+        nextIndex += 1;
+        try {
+          results[index] = {
+            status: "fulfilled",
+            value: await patchIssue(projectId, applicableRows[index].dataset.issueIid, "state_event", stateEvent)
+          };
+        } catch (reason) {
+          results[index] = { status: "rejected", reason };
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(5, applicableRows.length) }, updateNextIssue));
+
+    let successCount = 0;
+    const failures = [];
+    results.forEach((result, index) => {
+      const row = applicableRows[index];
+      row.classList.remove("issue-state-saving");
+      if (result.status === "fulfilled") {
+        successCount += 1;
+        updateIssueRowState(row, result.value.issue?.state || targetState);
+      } else {
+        failures.push(`#${row.dataset.issueIid}：${result.reason?.message || "操作失败"}`);
+      }
+    });
+
+    if (failures.length) {
+      showToast(`成功 ${successCount} 个，失败 ${failures.length} 个：${failures.join("；")}`, "error");
+    } else {
+      showToast(`${stateEvent === "close" ? "已关闭" : "已重启"} ${successCount} 个 Issues`);
+    }
+  }
+
+  function addIssueContextAction(menu, label, action, rows) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.action = action;
+    button.textContent = label;
+    button.addEventListener("click", async () => {
+      try {
+        if (action === "copy") await copySelectedIssueLinks(rows);
+        else await changeSelectedIssueStates(rows, action);
+      } catch (error) {
+        showToast(error.message || "操作失败", "error");
+      } finally {
+        closeIssueContextMenu();
+      }
+    });
+    menu.append(button);
+  }
+
+  function showIssueContextMenu(event) {
+    const titleCell = event.target.closest("td.issue-title-cell");
+    const row = titleCell?.closest("tr");
+    if (!row) return;
+
+    event.preventDefault();
+    closeIssueContextMenu();
+    closeFilterPopover();
+
+    if (!row.classList.contains("selected-issue")) {
+      clearIssueSelection();
+      setIssueSelected(row, true);
+      issueSelectionAnchor = row;
+    }
+
+    const rows = selectedIssueRows();
+    const openedCount = rows.filter((candidate) => candidate.dataset.issueState !== "closed").length;
+    const closedCount = rows.length - openedCount;
+    issueContextMenu = document.createElement("div");
+    issueContextMenu.className = "issue-context-menu";
+    issueContextMenu.setAttribute("role", "menu");
+
+    addIssueContextAction(issueContextMenu, `复制 Issues 链接（${rows.length}）`, "copy", rows);
+    if (openedCount) {
+      const label = closedCount ? `关闭开启的 Issues（${openedCount}）` : `关闭 Issues（${openedCount}）`;
+      addIssueContextAction(issueContextMenu, label, "close", rows);
+    }
+    if (closedCount) {
+      const label = openedCount ? `重启已关闭的 Issues（${closedCount}）` : `重启 Issues（${closedCount}）`;
+      addIssueContextAction(issueContextMenu, label, "reopen", rows);
+    }
+
+    document.body.append(issueContextMenu);
+    const left = Math.min(event.clientX, window.innerWidth - issueContextMenu.offsetWidth - 8);
+    const top = Math.min(event.clientY, window.innerHeight - issueContextMenu.offsetHeight - 8);
+    issueContextMenu.style.left = `${Math.max(8, left)}px`;
+    issueContextMenu.style.top = `${Math.max(8, top)}px`;
+  }
+
   filterButtons.forEach((button) => {
     button.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -444,6 +627,37 @@ if (table) {
   document.addEventListener("click", (event) => {
     if (!filterPopover || filterPopover.contains(event.target)) return;
     closeFilterPopover();
+  });
+
+  table.addEventListener("click", (event) => {
+    const titleCell = event.target.closest("td.issue-title-cell");
+    const row = titleCell?.closest("tr");
+    if (!row) return;
+
+    if (event.shiftKey && issueSelectionAnchor) {
+      selectIssueRange(row, event.metaKey || event.ctrlKey);
+    } else if (event.metaKey || event.ctrlKey) {
+      setIssueSelected(row, !row.classList.contains("selected-issue"));
+      issueSelectionAnchor = row;
+    } else {
+      clearIssueSelection();
+      setIssueSelected(row, true);
+      issueSelectionAnchor = row;
+    }
+  });
+
+  table.addEventListener("contextmenu", showIssueContextMenu);
+
+  document.addEventListener("pointerdown", (event) => {
+    if (!issueContextMenu || issueContextMenu.contains(event.target)) return;
+    closeIssueContextMenu();
+  });
+
+  window.addEventListener("blur", closeIssueContextMenu);
+  window.addEventListener("resize", closeIssueContextMenu);
+  table.closest(".table-shell")?.addEventListener("scroll", closeIssueContextMenu, { passive: true });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeIssueContextMenu();
   });
 
   topbarFilterControls?.addEventListener("submit", () => {
@@ -521,6 +735,7 @@ if (table) {
   );
 
   syncFiltersFromUrl();
+  issueRows().forEach((row) => row.setAttribute("aria-selected", "false"));
   applyHeaderFilters();
   updateModeLinks();
 }
