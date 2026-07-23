@@ -499,11 +499,16 @@ if (table) {
     showToast(`已复制 ${rows.length} 个标题`);
   }
 
-  async function copyGitCommitMessage(rows) {
+  function escapeDoubleQuotedShellText(value) {
+    return value.replace(/[\\"$`!]/g, "\\$&");
+  }
+
+  async function copyGitCommitCommand(rows) {
     const issueIds = rows.map((row) => `#${row.dataset.issueIid}`).join(",");
     const titles = rows.map((row) => row.dataset.issueTitle).join("；");
-    await writeClipboard(`${issueIds},${titles}`);
-    showToast("已复制 Git 提交消息");
+    const message = escapeDoubleQuotedShellText(`${issueIds},${titles}`);
+    await writeClipboard(`git commit -m "${message}"`);
+    showToast("已复制 Git 提交命令");
   }
 
   function updateIssueRowState(row, state) {
@@ -577,7 +582,7 @@ if (table) {
       try {
         if (action === "copy-title") await copySelectedIssueTitles(rows);
         else if (action === "copy-link") await copySelectedIssueLinks(rows);
-        else if (action === "copy-commit") await copyGitCommitMessage(rows);
+        else if (action === "copy-commit") await copyGitCommitCommand(rows);
         else await changeSelectedIssueStates(rows, action);
       } catch (error) {
         showToast(error.message || "操作失败", "error");
@@ -612,7 +617,7 @@ if (table) {
 
     addIssueContextAction(issueContextMenu, `复制标题（${rows.length}）`, "copy-title", rows);
     addIssueContextAction(issueContextMenu, `复制 Issues 链接（${rows.length}）`, "copy-link", rows);
-    addIssueContextAction(issueContextMenu, `复制 Git 提交消息（${rows.length}）`, "copy-commit", rows);
+    addIssueContextAction(issueContextMenu, `复制 Git 提交命令（${rows.length}）`, "copy-commit", rows);
     if (openedCount) {
       const label = closedCount ? `关闭开启的 Issues（${openedCount}）` : `关闭 Issues（${openedCount}）`;
       addIssueContextAction(issueContextMenu, label, "close", rows);
