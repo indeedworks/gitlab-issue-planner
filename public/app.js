@@ -667,7 +667,9 @@ if (table) {
     addIssueContextAction(issueContextMenu, `复制标题（${rows.length}）`, "copy-title", rows);
     addIssueContextAction(issueContextMenu, `复制 Issues 链接（${rows.length}）`, "copy-link", rows);
     addIssueContextAction(issueContextMenu, `复制 Git 提交命令（${rows.length}）`, "copy-commit", rows);
-    addIssueContextAction(issueContextMenu, "导出 Issue PDF", "export-pdf", [row]);
+    if (rows.length === 1) {
+      addIssueContextAction(issueContextMenu, "导出 Issue PDF", "export-pdf", [row]);
+    }
     if (openedCount) {
       const label = closedCount ? `关闭开启的 Issues（${openedCount}）` : `关闭 Issues（${openedCount}）`;
       addIssueContextAction(issueContextMenu, label, "close", rows);
