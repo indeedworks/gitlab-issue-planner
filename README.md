@@ -14,9 +14,12 @@
 - 根据截止日期和预估工时反推计划开始日期
 - 在列表中直接设置计划开始日期、截止日期、预估工时、负责人
 - 点击 issues 号码跳转到 GitLab issues 详情页
+- 在 issues 标题右键导出包含正文和用户评论的 PDF
 - 不使用业务数据库
 
 ## 运行
+
+需要 Node.js 18 或更高版本。
 
 ```bash
 cp .env.example .env
@@ -25,6 +28,13 @@ npm run dev
 ```
 
 然后打开 [http://localhost:3000](http://localhost:3000)。
+
+首次安装会由 Puppeteer 下载用于生成 PDF 的 Chrome for Testing。Linux 如果缺少 Chrome
+运行所需的系统库，可执行：
+
+```bash
+npx puppeteer browsers install chrome --install-deps
+```
 
 ## Linux 后台启动和停止
 

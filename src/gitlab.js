@@ -184,6 +184,31 @@ export async function getIssue(session, projectId, issueIid) {
   return gitlabRequest(session, `/projects/${encodeURIComponent(projectId)}/issues/${issueIid}`);
 }
 
+export async function listIssueNotes(session, projectId, issueIid) {
+  const notes = [];
+  let page = 1;
+
+  while (true) {
+    const result = await gitlabRequest(
+      session,
+      `/projects/${encodeURIComponent(projectId)}/issues/${issueIid}/notes`,
+      {
+        params: {
+          order_by: "created_at",
+          sort: "asc",
+          per_page: 100,
+          page
+        }
+      }
+    );
+    notes.push(...result.filter((note) => !note.system));
+    if (result.length < 100) break;
+    page += 1;
+  }
+
+  return notes;
+}
+
 export async function listProjectMembers(session, projectId) {
   const [members, inherited] = await Promise.all([
     gitlabRequest(session, `/projects/${encodeURIComponent(projectId)}/members`, {

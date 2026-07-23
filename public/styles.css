@@ -755,6 +755,11 @@ select:focus {
   opacity: 0.58;
 }
 
+.issue-table tr.issue-pdf-exporting td {
+  cursor: progress;
+  opacity: 0.62;
+}
+
 .title-col {
   width: 480px;
   overflow-wrap: anywhere;

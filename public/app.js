@@ -511,6 +511,54 @@ if (table) {
     showToast("已复制 Git 提交命令");
   }
 
+  function pdfFilenameFromResponse(response, row) {
+    const disposition = response.headers.get("content-disposition") || "";
+    const encodedMatch = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+    if (encodedMatch) {
+      try {
+        return decodeURIComponent(encodedMatch[1]);
+      } catch {
+        // Fall back to a locally generated filename.
+      }
+    }
+    const safeTitle = (row.dataset.issueTitle || "Issue").replace(/[\\/:*?"<>|]/g, "-").slice(0, 80);
+    return `#${row.dataset.issueIid}-${safeTitle}.pdf`;
+  }
+
+  async function exportIssuePdf(row) {
+    showToast("正在生成 Issue PDF…");
+    row.classList.add("issue-pdf-exporting");
+
+    try {
+      const response = await fetch(
+        `/api/projects/${encodeURIComponent(projectId)}/issues/${row.dataset.issueIid}/pdf`
+      );
+      if (!response.ok) {
+        const contentType = response.headers.get("content-type") || "";
+        const result = contentType.includes("application/json") ? await response.json() : {};
+        if (response.status === 401 && result.code === "SESSION_EXPIRED") {
+          window.location.href = `/?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+          throw new Error(result.message || "登录已过期，请重新登录");
+        }
+        throw new Error(result.message || "PDF 生成失败");
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = pdfFilenameFromResponse(response, row);
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      showToast("Issue PDF 已导出");
+    } finally {
+      row.classList.remove("issue-pdf-exporting");
+    }
+  }
+
   function updateIssueRowState(row, state) {
     const closed = state === "closed";
     row.dataset.issueState = state;
@@ -583,6 +631,7 @@ if (table) {
         if (action === "copy-title") await copySelectedIssueTitles(rows);
         else if (action === "copy-link") await copySelectedIssueLinks(rows);
         else if (action === "copy-commit") await copyGitCommitCommand(rows);
+        else if (action === "export-pdf") await exportIssuePdf(rows[0]);
         else await changeSelectedIssueStates(rows, action);
       } catch (error) {
         showToast(error.message || "操作失败", "error");
@@ -618,6 +667,7 @@ if (table) {
     addIssueContextAction(issueContextMenu, `复制标题（${rows.length}）`, "copy-title", rows);
     addIssueContextAction(issueContextMenu, `复制 Issues 链接（${rows.length}）`, "copy-link", rows);
     addIssueContextAction(issueContextMenu, `复制 Git 提交命令（${rows.length}）`, "copy-commit", rows);
+    addIssueContextAction(issueContextMenu, "导出 Issue PDF", "export-pdf", [row]);
     if (openedCount) {
       const label = closedCount ? `关闭开启的 Issues（${openedCount}）` : `关闭 Issues（${openedCount}）`;
       addIssueContextAction(issueContextMenu, label, "close", rows);

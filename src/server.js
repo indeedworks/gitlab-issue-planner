@@ -11,6 +11,7 @@ import {
   getCurrentUser,
   getIssue,
   getProject,
+  listIssueNotes,
   listIssues,
   listMilestones,
   listProjectLabels,
@@ -20,6 +21,7 @@ import {
   setTimeEstimate,
   updateIssue
 } from "./gitlab.js";
+import { buildIssuePdfHtml, generateIssuePdf, issuePdfFilename } from "./issue-pdf.js";
 import { buildLabelColumns, issueLabelMap, labelValue, scopedLabelColorMap, scopedLabelValues, setScopedLabel } from "./labels.js";
 import { inferDueDate, inferPlanStart, normalizeGitLabDuration, secondsToDuration } from "./dates.js";
 import { applyHeaderFilters, buildCalendar, headerFiltersFromQuery } from "./calendar.js";
@@ -448,6 +450,42 @@ app.patch(
     }
 
     res.status(400).json({ ok: false, message: "Unsupported field" });
+  })
+);
+
+app.get(
+  "/api/projects/:projectId/issues/:issueIid/pdf",
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const projectId = req.params.projectId;
+    const issueIid = req.params.issueIid;
+    const [project, issue, notes] = await Promise.all([
+      getProject(req.session, projectId),
+      getIssue(req.session, projectId, issueIid),
+      listIssueNotes(req.session, projectId, issueIid)
+    ]);
+    const html = buildIssuePdfHtml({
+      issue,
+      notes,
+      project,
+      gitlabBaseUrl: config.gitlabBaseUrl
+    });
+    const pdf = await generateIssuePdf({
+      html,
+      gitlabBaseUrl: config.gitlabBaseUrl,
+      accessToken: req.session.token.access_token
+    });
+    const filename = issuePdfFilename(issue);
+    const fallbackFilename = `issue-${issue.iid}.pdf`;
+
+    res
+      .status(200)
+      .set({
+        "cache-control": "private, no-store",
+        "content-disposition": `attachment; filename="${fallbackFilename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+        "content-type": "application/pdf"
+      })
+      .send(Buffer.from(pdf));
   })
 );
 
