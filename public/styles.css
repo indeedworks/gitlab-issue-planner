@@ -2,17 +2,97 @@
   color-scheme: light;
   --bg: #f6f7f9;
   --panel: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-muted: #eef2f7;
+  --surface-hover: #f4f7fb;
+  --surface-soft-blue: #eff6ff;
+  --surface-row-hover: #f9fbff;
+  --surface-rest-day: #fbfcff;
+  --surface-closed: #f7f8fa;
+  --surface-selected: #dbeafe;
   --line: #d9dee7;
   --line-strong: #c4ccd8;
+  --line-control: #cfd8e5;
+  --line-soft: #dbe3ee;
   --text: #17202e;
   --muted: #667085;
+  --text-subtle: #526174;
+  --text-heading: #344054;
+  --text-closed: #7c8797;
   --accent: #2563eb;
   --accent-strong: #1d4ed8;
+  --on-accent: #ffffff;
   --danger: #b42318;
   --danger-bg: #fff1f0;
+  --danger-line: #ffccc7;
   --ok: #047857;
+  --topbar-bg: rgba(255, 255, 255, 0.92);
+  --focus-ring: rgba(37, 99, 235, 0.14);
+  --today-ring: rgba(37, 99, 235, 0.38);
+  --calendar-bar-line: #bad4ff;
+  --calendar-bar-text: #1749a8;
+  --calendar-bar-bg: #e8f1ff;
+  --calendar-bar-shadow: 0 1px 2px rgba(23, 73, 168, 0.12);
+  --calendar-count-bg: rgba(246, 247, 249, 0.9);
+  --blue-line: #dbe7ff;
+  --blue-text: #1d4ed8;
+  --badge-line: #d7dee8;
+  --badge-text: #65748a;
+  --badge-bg: #f3f5f8;
+  --overlay: rgba(0, 0, 0, 0.46);
   --shadow: 0 18px 45px rgba(16, 24, 40, 0.09);
+  --popover-shadow: 0 22px 70px rgba(16, 24, 40, 0.28);
+  --sticky-shadow: -8px 0 12px -12px rgba(16, 24, 40, 0.45);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #101828;
+    --panel: #182230;
+    --surface-subtle: #1d2939;
+    --surface-muted: #243244;
+    --surface-hover: #27364a;
+    --surface-soft-blue: #1c3554;
+    --surface-row-hover: #1c2b3d;
+    --surface-rest-day: #1b2635;
+    --surface-closed: #151e2b;
+    --surface-selected: #173e6b;
+    --line: #344054;
+    --line-strong: #475467;
+    --line-control: #475467;
+    --line-soft: #344054;
+    --text: #f2f4f7;
+    --muted: #98a2b3;
+    --text-subtle: #b3bdca;
+    --text-heading: #d0d5dd;
+    --text-closed: #98a2b3;
+    --accent: #60a5fa;
+    --accent-strong: #93c5fd;
+    --on-accent: #101828;
+    --danger: #f97066;
+    --danger-bg: #3b1f25;
+    --danger-line: #7a3037;
+    --ok: #32d583;
+    --topbar-bg: rgba(24, 34, 48, 0.94);
+    --focus-ring: rgba(96, 165, 250, 0.35);
+    --today-ring: rgba(96, 165, 250, 0.7);
+    --calendar-bar-line: #3268a8;
+    --calendar-bar-text: #bfdbfe;
+    --calendar-bar-bg: #1d3a5f;
+    --calendar-bar-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --calendar-count-bg: rgba(16, 24, 40, 0.9);
+    --blue-line: #315b89;
+    --blue-text: #93c5fd;
+    --badge-line: #475467;
+    --badge-text: #b3bdca;
+    --badge-bg: #243244;
+    --overlay: rgba(0, 0, 0, 0.68);
+    --shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+    --popover-shadow: 0 22px 70px rgba(0, 0, 0, 0.5);
+    --sticky-shadow: -8px 0 12px -12px rgba(0, 0, 0, 0.85);
+  }
 }
 
 * {
@@ -102,7 +182,7 @@ button {
 
 .primary-action,
 button[type="submit"] {
-  color: white;
+  color: var(--on-accent);
   background: var(--accent);
 }
 
@@ -114,7 +194,7 @@ button[type="submit"]:hover {
 .secondary-action {
   color: var(--text);
   border-color: var(--line-strong);
-  background: white;
+  background: var(--panel);
 }
 
 .notice {
@@ -125,7 +205,7 @@ button[type="submit"]:hover {
 .notice.danger {
   color: var(--danger);
   background: var(--danger-bg);
-  border: 1px solid #ffccc7;
+  border: 1px solid var(--danger-line);
 }
 
 .topbar {
@@ -136,7 +216,7 @@ button[type="submit"]:hover {
   gap: 10px;
   padding: 6px 16px;
   border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--topbar-bg);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -182,7 +262,7 @@ button[type="submit"]:hover {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  background: white;
+  background: var(--panel);
   font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
@@ -204,7 +284,7 @@ button[type="submit"]:hover {
   align-items: center;
   gap: 6px;
   padding: 0;
-  color: #5f6f85;
+  color: var(--muted);
   background: transparent;
   border: 0;
   font-size: 12px;
@@ -216,10 +296,10 @@ button[type="submit"]:hover {
   min-width: 112px;
   height: 30px;
   padding: 4px 28px 4px 10px;
-  border: 1px solid #cfd8e5;
+  border: 1px solid var(--line-control);
   border-radius: 7px;
   color: var(--text);
-  background: white;
+  background: var(--panel);
   font-size: 13px;
   font-weight: 700;
 }
@@ -231,9 +311,9 @@ button[type="submit"]:hover {
 .topbar-toggle {
   min-height: 30px;
   padding: 0 10px 0 8px;
-  border: 1px solid #cfd8e5;
+  border: 1px solid var(--line-control);
   border-radius: 7px;
-  background: white;
+  background: var(--panel);
   color: var(--text);
   white-space: nowrap;
   cursor: pointer;
@@ -262,7 +342,7 @@ button[type="submit"]:hover {
 .topbar-user button {
   min-height: 32px;
   color: var(--text);
-  background: white;
+  background: var(--panel);
   border-color: var(--line);
 }
 
@@ -319,7 +399,7 @@ button[type="submit"]:hover {
   padding: 6px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: white;
+  background: var(--panel);
   box-shadow: var(--shadow);
 }
 
@@ -335,7 +415,7 @@ button[type="submit"]:hover {
 }
 
 .user-menu-popover button:hover {
-  background: #f4f7fb;
+  background: var(--surface-hover);
 }
 
 .page,
@@ -369,10 +449,10 @@ label {
   align-items: center;
   gap: 7px;
   padding: 0 8px;
-  border: 1px solid #dbe3ee;
+  border: 1px solid var(--line-soft);
   border-radius: 7px;
-  color: #526174;
-  background: white;
+  color: var(--text-subtle);
+  background: var(--panel);
   font-size: 12px;
   font-weight: 650;
 }
@@ -384,7 +464,7 @@ label {
   align-items: center;
   gap: 6px;
   padding: 0;
-  color: #5f6f85;
+  color: var(--muted);
   background: transparent;
   border: 0;
   font-size: 12px;
@@ -396,10 +476,10 @@ label {
   min-width: 112px;
   height: 30px;
   padding: 4px 28px 4px 10px;
-  border: 1px solid #cfd8e5;
+  border: 1px solid var(--line-control);
   border-radius: 7px;
   color: var(--text);
-  background: white;
+  background: var(--panel);
   font-size: 13px;
   font-weight: 700;
 }
@@ -427,7 +507,7 @@ select {
 
 input:focus,
 select:focus {
-  outline: 2px solid rgba(37, 99, 235, 0.14);
+  outline: 2px solid var(--focus-ring);
 }
 
 .project-grid {
@@ -442,7 +522,7 @@ select:focus {
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--panel);
 }
 
 .project-card:hover {
@@ -466,7 +546,7 @@ select:focus {
   margin-bottom: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--panel);
 }
 
 .calendar-workspace {
@@ -488,7 +568,7 @@ select:focus {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--panel);
 }
 
 .calendar-toolbar h1 {
@@ -515,7 +595,7 @@ select:focus {
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--panel);
 }
 
 .calendar-weekday {
@@ -523,8 +603,8 @@ select:focus {
   padding: 8px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  color: #344054;
-  background: #eef2f7;
+  color: var(--text-heading);
+  background: var(--surface-muted);
   font-size: 12px;
   font-weight: 800;
 }
@@ -550,22 +630,22 @@ select:focus {
   justify-content: space-between;
   padding: 6px 7px;
   border-right: 1px solid var(--line);
-  background: white;
+  background: var(--panel);
   font-size: 12px;
   font-weight: 800;
 }
 
 .calendar-day.outside-month {
-  background: #f8fafc;
+  background: var(--surface-subtle);
   color: var(--muted);
 }
 
 .calendar-day.rest-day {
-  background: #fbfcff;
+  background: var(--surface-rest-day);
 }
 
 .calendar-day.today {
-  box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.38);
+  box-shadow: inset 0 0 0 2px var(--today-ring);
 }
 
 .calendar-day small {
@@ -590,11 +670,11 @@ select:focus {
   padding: 3px 8px;
   pointer-events: auto;
   overflow: hidden;
-  border: 1px solid #bad4ff;
+  border: 1px solid var(--calendar-bar-line);
   border-radius: 6px;
-  color: #1749a8;
-  background: #e8f1ff;
-  box-shadow: 0 1px 2px rgba(23, 73, 168, 0.12);
+  color: var(--calendar-bar-text);
+  background: var(--calendar-bar-bg);
+  box-shadow: var(--calendar-bar-shadow);
   font-size: 11px;
   line-height: 1;
 }
@@ -629,7 +709,7 @@ select:focus {
   padding: 2px 6px;
   border-radius: 999px;
   color: var(--muted);
-  background: rgba(246, 247, 249, 0.9);
+  background: var(--calendar-count-bg);
   font-size: 11px;
   font-weight: 800;
 }
@@ -641,10 +721,10 @@ select:focus {
   align-items: start;
   gap: 5px;
   padding: 4px 5px;
-  border: 1px solid #dbe7ff;
+  border: 1px solid var(--blue-line);
   border-radius: 5px;
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--blue-text);
+  background: var(--surface-soft-blue);
   font-size: 11px;
   line-height: 1.25;
 }
@@ -669,7 +749,7 @@ select:focus {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--panel);
 }
 
 .unscheduled-issues h2 {
@@ -721,30 +801,30 @@ select:focus {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #eef2f7;
-  color: #344054;
+  background: var(--surface-muted);
+  color: var(--text-heading);
   font-weight: 750;
   white-space: nowrap;
 }
 
 .issue-table tr:hover td {
-  background: #f9fbff;
+  background: var(--surface-row-hover);
 }
 
 .issue-table tr.closed-issue td {
-  color: #7c8797;
-  background: #f7f8fa;
+  color: var(--text-closed);
+  background: var(--surface-closed);
 }
 
 .issue-table tr.closed-issue:hover td {
-  background: #eef2f7;
+  background: var(--surface-muted);
 }
 
 .issue-table tr.selected-issue td,
 .issue-table tr.selected-issue:hover td,
 .issue-table tr.closed-issue.selected-issue td,
 .issue-table tr.closed-issue.selected-issue:hover td {
-  background: #dbeafe;
+  background: var(--surface-selected);
 }
 
 .issue-table tr.selected-issue td:first-child {
@@ -817,17 +897,17 @@ select:focus {
   position: sticky;
   right: 0;
   z-index: 2;
-  background: white;
-  box-shadow: -8px 0 12px -12px rgba(16, 24, 40, 0.45);
+  background: var(--panel);
+  box-shadow: var(--sticky-shadow);
 }
 
 .issue-table th.assignee-col {
   z-index: 4;
-  background: #eef2f7;
+  background: var(--surface-muted);
 }
 
 .issue-table tr:hover td.assignee-col {
-  background: #f9fbff;
+  background: var(--surface-row-hover);
 }
 
 .wrap-cell {
@@ -877,7 +957,7 @@ select:focus {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  color: white;
+  color: var(--on-accent);
   background: var(--accent);
   font-size: 10px;
 }
@@ -900,7 +980,7 @@ select:focus {
   position: fixed;
   inset: 0;
   z-index: 119;
-  background: rgba(0, 0, 0, 0.46);
+  background: var(--overlay);
 }
 
 .issue-preview-overlay[hidden] {
@@ -917,8 +997,8 @@ select:focus {
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: white;
-  box-shadow: 0 22px 70px rgba(16, 24, 40, 0.28);
+  background: var(--panel);
+  box-shadow: var(--popover-shadow);
 }
 
 .issue-preview-popover[hidden] {
@@ -933,7 +1013,7 @@ select:focus {
   gap: 12px;
   padding: 0 8px 0 12px;
   border-bottom: 1px solid var(--line);
-  background: #f8fafc;
+  background: var(--surface-subtle);
 }
 
 .issue-preview-title {
@@ -960,7 +1040,7 @@ select:focus {
   justify-content: center;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: white;
+  background: var(--panel);
   color: var(--text);
   font-size: 12px;
   font-weight: 800;
@@ -979,14 +1059,14 @@ select:focus {
 .issue-preview-close:hover {
   border-color: var(--accent);
   color: var(--accent);
-  background: #eef6ff;
+  background: var(--surface-soft-blue);
 }
 
 .issue-preview-frame {
   width: 100%;
   height: 100%;
   border: 0;
-  background: white;
+  background: var(--panel);
 }
 
 .issue-state-badge {
@@ -995,10 +1075,10 @@ select:focus {
   min-height: 20px;
   margin-left: 6px;
   padding: 1px 6px;
-  border: 1px solid #d7dee8;
+  border: 1px solid var(--badge-line);
   border-radius: 999px;
-  color: #65748a;
-  background: #f3f5f8;
+  color: var(--badge-text);
+  background: var(--badge-bg);
   font-size: 12px;
   font-weight: 800;
   vertical-align: 1px;
@@ -1065,17 +1145,17 @@ select.editable-cell:disabled {
 }
 
 .issue-status-cell.editing-cell {
-  background: #eef6ff !important;
+  background: var(--surface-soft-blue) !important;
   color: var(--text);
 }
 
 .issue-status-cell.editing-cell .issue-status-select {
   color: var(--text);
-  background: white;
+  background: var(--panel);
 }
 
 .editing-cell {
-  background: #eef6ff !important;
+  background: var(--surface-soft-blue) !important;
 }
 
 .saving {
@@ -1092,7 +1172,7 @@ select.editable-cell:disabled {
   bottom: 24px;
   padding: 12px 16px;
   background: var(--ok);
-  color: white;
+  color: var(--on-accent);
   border-radius: 6px;
   box-shadow: var(--shadow);
 }
@@ -1108,7 +1188,7 @@ select.editable-cell:disabled {
   padding: 6px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: white;
+  background: var(--panel);
   box-shadow: var(--shadow);
 }
 
@@ -1127,7 +1207,7 @@ select.editable-cell:disabled {
 .issue-context-menu button:hover,
 .issue-context-menu button:focus-visible {
   color: var(--accent-strong);
-  background: #eff6ff;
+  background: var(--surface-soft-blue);
   outline: none;
 }
 
@@ -1141,7 +1221,7 @@ select.editable-cell:disabled {
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: white;
+  background: var(--panel);
   box-shadow: var(--shadow);
 }
 
@@ -1173,7 +1253,7 @@ select.editable-cell:disabled {
 }
 
 .filter-option:hover {
-  background: #f4f7fb;
+  background: var(--surface-hover);
 }
 
 .filter-option input {
@@ -1200,7 +1280,7 @@ select.editable-cell:disabled {
 .filter-actions button {
   min-height: 28px;
   color: var(--text);
-  background: white;
+  background: var(--panel);
   border-color: var(--line);
   font-size: 12px;
 }
