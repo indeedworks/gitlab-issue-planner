@@ -19,6 +19,8 @@ const issue = {
 ![项目图片](/uploads/0123456789abcdef0123456789abcdef/image.png)
 
 ![外部图片](https://outside.example.com/image.png)
+
+[汇总文件](/uploads/23af986eed2f8933993f1ffcfb6028f4/00汇总文件-20260706.xlsx)
   `,
   author: { name: "创建人" },
   assignees: [],
@@ -38,16 +40,23 @@ test("buildIssuePdfHtml sanitizes markdown and restricts embedded images to GitL
       created_at: "2026-07-23T08:00:00Z",
       system: false
     }],
-    project: { name_with_namespace: "团队 / 项目" },
+    project: {
+      name_with_namespace: "团队 / 项目",
+      web_url: "https://gitlab.example.com/group/project"
+    },
     gitlabBaseUrl: "https://gitlab.example.com",
     exportedAt: new Date("2026-07-23T09:00:00Z")
   });
 
   assert.doesNotMatch(html, /<script>/i);
   assert.match(html, /&lt;script&gt;alert\("unsafe"\)&lt;\/script&gt;/);
-  assert.match(html, /<img src="https:\/\/gitlab\.example\.com\/uploads\/0123456789abcdef0123456789abcdef\/image\.png"/);
+  assert.match(html, /<img src="https:\/\/gitlab\.example\.com\/group\/project\/uploads\/0123456789abcdef0123456789abcdef\/image\.png"/);
   assert.doesNotMatch(html, /<img src="https:\/\/outside\.example\.com/);
   assert.match(html, /\[外部图片：外部图片\]/);
+  assert.match(
+    html,
+    /href="https:\/\/gitlab\.example\.com\/group\/project\/uploads\/23af986eed2f8933993f1ffcfb6028f4\/00%E6%B1%87%E6%80%BB%E6%96%87%E4%BB%B6-20260706\.xlsx"/
+  );
   assert.match(html, /<strong>已验证<\/strong>/);
 });
 

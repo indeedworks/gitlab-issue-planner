@@ -14,8 +14,23 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function absoluteHttpUrl(value, baseUrl) {
+function inferredProjectWebUrl(issueUrl) {
   try {
+    const url = new URL(issueUrl);
+    url.pathname = url.pathname.replace(/\/-\/issues\/[^/]+\/?$/, "");
+    url.search = "";
+    url.hash = "";
+    return url.toString().replace(/\/$/, "");
+  } catch {
+    return "";
+  }
+}
+
+function absoluteHttpUrl(value, baseUrl, projectWebUrl) {
+  try {
+    if (String(value).startsWith("/uploads/") && projectWebUrl) {
+      return new URL(`${projectWebUrl.replace(/\/$/, "")}${value}`).toString();
+    }
     const url = new URL(value, baseUrl);
     return ["http:", "https:"].includes(url.protocol) ? url.toString() : "";
   } catch {
@@ -23,7 +38,7 @@ function absoluteHttpUrl(value, baseUrl) {
   }
 }
 
-function markdownRenderer(baseUrl, gitlabOrigin) {
+function markdownRenderer(baseUrl, projectWebUrl, gitlabOrigin) {
   const markdown = new MarkdownIt({
     breaks: true,
     html: false,
@@ -38,7 +53,7 @@ function markdownRenderer(baseUrl, gitlabOrigin) {
   markdown.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
     const hrefIndex = tokens[index].attrIndex("href");
     if (hrefIndex >= 0) {
-      const absolute = absoluteHttpUrl(tokens[index].attrs[hrefIndex][1], baseUrl);
+      const absolute = absoluteHttpUrl(tokens[index].attrs[hrefIndex][1], baseUrl, projectWebUrl);
       if (absolute) tokens[index].attrs[hrefIndex][1] = absolute;
       else tokens[index].attrs.splice(hrefIndex, 1);
     }
@@ -48,7 +63,7 @@ function markdownRenderer(baseUrl, gitlabOrigin) {
 
   markdown.renderer.rules.image = (tokens, index) => {
     const token = tokens[index];
-    const src = absoluteHttpUrl(token.attrGet("src"), baseUrl);
+    const src = absoluteHttpUrl(token.attrGet("src"), baseUrl, projectWebUrl);
     const alt = token.content || token.attrGet("alt") || "图片";
     if (!src) return `<span class="image-unavailable">[无法识别的图片：${escapeHtml(alt)}]</span>`;
 
@@ -126,7 +141,9 @@ export function issuePdfFilename(issue) {
 
 export function buildIssuePdfHtml({ issue, notes, project, gitlabBaseUrl, exportedAt = new Date() }) {
   const gitlabOrigin = new URL(gitlabBaseUrl).origin;
-  const markdown = markdownRenderer(issue.web_url || project.web_url || gitlabBaseUrl, gitlabOrigin);
+  const issueUrl = issue.web_url || "";
+  const projectWebUrl = project.web_url || inferredProjectWebUrl(issueUrl);
+  const markdown = markdownRenderer(issueUrl || projectWebUrl || gitlabBaseUrl, projectWebUrl, gitlabOrigin);
   const description = renderMarkdown(markdown, issue.description);
   const comments = notes.map((note, index) => `
     <article class="comment">
@@ -145,7 +162,6 @@ export function buildIssuePdfHtml({ issue, notes, project, gitlabBaseUrl, export
   const labels = (issue.labels || []).join("、") || "无";
   const assignees = (issue.assignees || []).map((assignee) => assignee.name).join("、") || "未分配";
   const projectName = project.name_with_namespace || project.name || "GitLab 项目";
-  const issueUrl = issue.web_url || "";
 
   return `<!doctype html>
 <html lang="zh-CN">
