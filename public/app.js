@@ -493,6 +493,19 @@ if (table) {
     showToast(`已复制 ${rows.length} 个 Issues`);
   }
 
+  async function copySelectedIssueTitles(rows) {
+    const text = rows.map((row) => row.dataset.issueTitle).join("\n");
+    await writeClipboard(text);
+    showToast(`已复制 ${rows.length} 个标题`);
+  }
+
+  async function copyGitCommitMessage(rows) {
+    const issueIds = rows.map((row) => `#${row.dataset.issueIid}`).join(",");
+    const titles = rows.map((row) => row.dataset.issueTitle).join("；");
+    await writeClipboard(`${issueIds},${titles}`);
+    showToast("已复制 Git 提交消息");
+  }
+
   function updateIssueRowState(row, state) {
     const closed = state === "closed";
     row.dataset.issueState = state;
@@ -562,7 +575,9 @@ if (table) {
     button.textContent = label;
     button.addEventListener("click", async () => {
       try {
-        if (action === "copy") await copySelectedIssueLinks(rows);
+        if (action === "copy-title") await copySelectedIssueTitles(rows);
+        else if (action === "copy-link") await copySelectedIssueLinks(rows);
+        else if (action === "copy-commit") await copyGitCommitMessage(rows);
         else await changeSelectedIssueStates(rows, action);
       } catch (error) {
         showToast(error.message || "操作失败", "error");
@@ -595,7 +610,9 @@ if (table) {
     issueContextMenu.className = "issue-context-menu";
     issueContextMenu.setAttribute("role", "menu");
 
-    addIssueContextAction(issueContextMenu, `复制 Issues 链接（${rows.length}）`, "copy", rows);
+    addIssueContextAction(issueContextMenu, `复制标题（${rows.length}）`, "copy-title", rows);
+    addIssueContextAction(issueContextMenu, `复制 Issues 链接（${rows.length}）`, "copy-link", rows);
+    addIssueContextAction(issueContextMenu, `复制 Git 提交消息（${rows.length}）`, "copy-commit", rows);
     if (openedCount) {
       const label = closedCount ? `关闭开启的 Issues（${openedCount}）` : `关闭 Issues（${openedCount}）`;
       addIssueContextAction(issueContextMenu, label, "close", rows);
