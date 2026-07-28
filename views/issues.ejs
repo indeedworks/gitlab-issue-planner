@@ -91,10 +91,10 @@
                   <td class="label-col wrap-cell" data-label-value="<%= (labels.get(column.key) || []).join("、") %>"><%= (labels.get(column.key) || []).join("、") %></td>
                 <% }) %>
                 <td>
-                  <input class="cell-input editable-cell" type="date" data-field="plan_start" value="<%= planStart %>" disabled />
+                  <input class="cell-input editable-cell" type="date" data-field="plan_start" data-empty="<%= planStart ? "false" : "true" %>" value="<%= planStart %>" disabled />
                 </td>
                 <td>
-                  <input class="cell-input editable-cell" type="date" data-field="due_date" value="<%= issue.due_date || "" %>" disabled />
+                  <input class="cell-input editable-cell" type="date" data-field="due_date" data-empty="<%= issue.due_date ? "false" : "true" %>" value="<%= issue.due_date || "" %>" disabled />
                 </td>
                 <td>
                   <input class="cell-input compact-duration editable-cell" type="text" data-field="estimate_duration" value="<%= secondsToDuration(issue.time_stats?.time_estimate) %>" placeholder="8h" disabled />

@@ -1140,6 +1140,23 @@ select:focus {
   pointer-events: none;
 }
 
+input[type="date"].editable-cell[data-empty="true"]:disabled {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+input[type="date"].editable-cell[data-empty="true"]:disabled::-webkit-datetime-edit {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  visibility: hidden;
+}
+
+input[type="date"].editable-cell[data-empty="true"]:disabled::-webkit-date-and-time-value {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  visibility: hidden;
+}
+
 select.editable-cell:disabled {
   color: var(--text);
 }

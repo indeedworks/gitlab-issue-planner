@@ -501,7 +501,14 @@ if (table) {
     });
   }
 
+  function syncDateInputEmptyState(control) {
+    if (control.matches('input[type="date"]')) {
+      control.dataset.empty = control.value ? "false" : "true";
+    }
+  }
+
   function setControlEditable(control, enabled) {
+    syncDateInputEmptyState(control);
     control.disabled = !enabled;
     control.closest("td")?.classList.toggle("editing-cell", enabled);
   }
@@ -843,11 +850,17 @@ if (table) {
       const result = await patchIssue(projectId, issueIid, field, target.value);
       if (field === "plan_start" && result.due_date !== undefined) {
         const dueDateInput = row.querySelector('[data-field="due_date"]');
-        if (dueDateInput) dueDateInput.value = result.due_date || "";
+        if (dueDateInput) {
+          dueDateInput.value = result.due_date || "";
+          syncDateInputEmptyState(dueDateInput);
+        }
       }
       if ((field === "due_date" || field === "estimate_duration" || field === "estimate_hours") && result.plan_start !== undefined) {
         const planStartInput = row.querySelector('[data-field="plan_start"]');
-        if (planStartInput) planStartInput.value = result.plan_start || "";
+        if (planStartInput) {
+          planStartInput.value = result.plan_start || "";
+          syncDateInputEmptyState(planStartInput);
+        }
       }
       if (field === "milestone_id") {
         const cell = target.closest("td");
@@ -891,6 +904,7 @@ if (table) {
   );
 
   syncFiltersFromUrl();
+  table.querySelectorAll('input[type="date"]').forEach(syncDateInputEmptyState);
   issueRows().forEach((row) => row.setAttribute("aria-selected", "false"));
   applyHeaderFilters();
   updateModeLinks();
