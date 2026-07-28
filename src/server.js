@@ -303,6 +303,7 @@ async function projectPlanData(req) {
   const fixedLabelColumns = ["需求类型", "项目", "问题类型", "问题状态", "优先级"];
   const dynamicLabelColumns = buildLabelColumns(issues, fixedLabelColumns);
   const priorities = [...new Set(issues.map((issue) => labelValue(issue.labels, "优先级")).filter(Boolean))];
+  const priorityOptions = scopedLabelValues(projectLabels, "优先级");
   const issueStatusOptions = scopedLabelValues(projectLabels, "问题状态");
   const issueStatusColors = scopedLabelColorMap(projectLabels, "问题状态");
   const headerFilters = headerFiltersFromQuery(req.query, req.session.user?.name || req.session.user?.username || "");
@@ -316,6 +317,7 @@ async function projectPlanData(req) {
     noMilestoneFilter: NO_MILESTONE_FILTER,
     filters,
     priorities,
+    priorityOptions,
     issueStatusOptions,
     issueStatusColors,
     fixedLabelColumns,
@@ -439,6 +441,23 @@ app.patch(
       const nextValue = labelValue(updated.labels || nextLabels, "问题状态");
       const labelColors = scopedLabelColorMap(projectLabels, "问题状态");
       return res.json({ ok: true, issue: updated, value: nextValue, labelColor: labelColors.get(nextValue) || null });
+    }
+
+    if (field === "priority") {
+      const projectLabels = await listProjectLabels(req.session, projectId);
+      const allowedValues = scopedLabelValues(projectLabels, "优先级");
+      if (value && !allowedValues.includes(value)) {
+        return res.status(400).json({ ok: false, message: "请选择项目已有的优先级标签" });
+      }
+
+      const issue = await getIssue(req.session, projectId, issueIid);
+      const nextLabels = setScopedLabel(issue.labels || [], "优先级", value);
+      const updated = await updateIssue(req.session, projectId, issueIid, { labels: nextLabels.join(",") });
+      return res.json({
+        ok: true,
+        issue: updated,
+        value: labelValue(updated.labels || nextLabels, "优先级")
+      });
     }
 
     if (field === "state_event") {

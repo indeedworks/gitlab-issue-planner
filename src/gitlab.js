@@ -1,6 +1,7 @@
 import { URLSearchParams } from "node:url";
 import { config } from "./config.js";
 import { inferPlanStart } from "./dates.js";
+import { comparePriorityValues, labelValue } from "./labels.js";
 
 const tokenRefreshes = new WeakMap();
 export const NO_MILESTONE_FILTER = "__none__";
@@ -255,6 +256,13 @@ export async function listIssues(session, projectId, filters = {}) {
   });
 
   return issues.sort((a, b) => {
+    if (filters.orderBy === "priority") {
+      const priorityComparison = comparePriorityValues(
+        labelValue(a.labels || [], "优先级"),
+        labelValue(b.labels || [], "优先级")
+      );
+      return priorityComparison || b.iid - a.iid;
+    }
     if (filters.orderBy === "plan_start") {
       const aPlanStart = inferPlanStart(a.due_date, a.time_stats?.time_estimate);
       const bPlanStart = inferPlanStart(b.due_date, b.time_stats?.time_estimate);

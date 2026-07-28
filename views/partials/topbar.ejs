@@ -41,6 +41,7 @@
         <span>排序</span>
         <select name="orderBy">
           <option value="iid" <%= filters.orderBy === "iid" ? "selected" : "" %>>issues 编号</option>
+          <option value="priority" <%= filters.orderBy === "priority" ? "selected" : "" %>>优先级</option>
           <option value="plan_start" <%= filters.orderBy === "plan_start" ? "selected" : "" %>>开始日期</option>
           <option value="due_date" <%= filters.orderBy === "due_date" ? "selected" : "" %>>截止日期</option>
         </select>

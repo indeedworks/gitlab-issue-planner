@@ -786,6 +786,12 @@ if (table) {
         target.dataset.empty = target.value ? "false" : "true";
         applyHeaderFilters();
       }
+      if (field === "priority") {
+        const cell = target.closest("td");
+        cell.dataset.labelValue = result.value || target.value;
+        target.dataset.empty = target.value ? "false" : "true";
+        applyHeaderFilters();
+      }
       target.classList.remove("error");
       showToast("已更新");
     } catch (error) {

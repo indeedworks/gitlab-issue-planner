@@ -1,5 +1,20 @@
 const FULL_WIDTH_COLON = "：";
 const PLAN_START_LABEL = "计划开始";
+const NAMED_PRIORITY_RANKS = new Map([
+  ["最高", 0],
+  ["紧急", 0],
+  ["critical", 0],
+  ["urgent", 0],
+  ["高", 1],
+  ["high", 1],
+  ["中", 2],
+  ["普通", 2],
+  ["medium", 2],
+  ["normal", 2],
+  ["低", 3],
+  ["low", 3],
+  ["最低", 4]
+]);
 
 export function splitLabel(label) {
   const fullWidthIndex = label.indexOf(FULL_WIDTH_COLON);
@@ -86,6 +101,28 @@ export function setScopedLabel(labels, key, value) {
   const next = labels.filter((label) => !label.startsWith(prefixA) && !label.startsWith(prefixB));
   if (value) next.push(`${key}${FULL_WIDTH_COLON}${value}`);
   return next;
+}
+
+export function comparePriorityValues(a, b) {
+  const priorityRank = (value) => {
+    const normalized = String(value || "").trim().toLowerCase();
+    if (!normalized) return { group: 3, rank: 0, value: "" };
+
+    const numbered = normalized.match(/^p(?:riority)?[\s_:：-]*(\d+)$/i);
+    if (numbered) return { group: 0, rank: Number(numbered[1]), value: normalized };
+
+    if (NAMED_PRIORITY_RANKS.has(normalized)) {
+      return { group: 1, rank: NAMED_PRIORITY_RANKS.get(normalized), value: normalized };
+    }
+
+    return { group: 2, rank: 0, value: normalized };
+  };
+
+  const aRank = priorityRank(a);
+  const bRank = priorityRank(b);
+  return aRank.group - bRank.group
+    || aRank.rank - bRank.rank
+    || aRank.value.localeCompare(bRank.value, "zh-Hans-CN");
 }
 
 export function getPlanStartLabel(labels) {
