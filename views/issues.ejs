@@ -5,7 +5,7 @@
     <%- include("partials/topbar") %>
     <main class="workspace">
       <section class="table-shell">
-        <table class="issue-table" data-project-id="<%= project.id %>">
+        <table class="issue-table" data-project-id="<%= project.id %>" data-order-by="<%= filters.orderBy %>">
           <thead>
             <tr>
               <th class="issue-id-col">#</th>

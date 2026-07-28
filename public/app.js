@@ -212,12 +212,87 @@ document.addEventListener("keydown", (event) => {
 
 if (table) {
   const projectId = table.dataset.projectId;
+  const currentOrderBy = table.dataset.orderBy || "iid";
   const filterButtons = [...table.querySelectorAll(".th-filter")];
   const filterParamPrefix = "hf_";
+  const namedPriorityRanks = new Map([
+    ["最高", 0],
+    ["紧急", 0],
+    ["critical", 0],
+    ["urgent", 0],
+    ["高", 1],
+    ["high", 1],
+    ["中", 2],
+    ["普通", 2],
+    ["medium", 2],
+    ["normal", 2],
+    ["低", 3],
+    ["low", 3],
+    ["最低", 4]
+  ]);
   let acceptanceFilterBackup;
   let acceptanceFilterActive = false;
   let issueSelectionAnchor;
   let issueContextMenu;
+
+  function comparePriorityValues(a, b) {
+    function priorityRank(value) {
+      const normalized = String(value || "").trim().toLowerCase();
+      if (!normalized) return { group: 3, rank: 0, value: "" };
+
+      const numbered = normalized.match(/^p(?:riority)?[\s_:：-]*(\d+)$/i);
+      if (numbered) return { group: 0, rank: Number(numbered[1]), value: normalized };
+      if (namedPriorityRanks.has(normalized)) {
+        return { group: 1, rank: namedPriorityRanks.get(normalized), value: normalized };
+      }
+      return { group: 2, rank: 0, value: normalized };
+    }
+
+    const aRank = priorityRank(a);
+    const bRank = priorityRank(b);
+    return aRank.group - bRank.group
+      || aRank.rank - bRank.rank
+      || aRank.value.localeCompare(bRank.value, "zh-Hans-CN");
+  }
+
+  function issueIid(row) {
+    return Number(row.dataset.issueIid) || 0;
+  }
+
+  function dateSortValue(row, field) {
+    return row.querySelector(`[data-field="${field}"]`)?.value || "";
+  }
+
+  function sortIssueRows() {
+    if (!["priority", "plan_start", "due_date"].includes(currentOrderBy)) return;
+
+    const rows = [...table.tBodies[0].rows];
+    rows.sort((a, b) => {
+      if (currentOrderBy === "priority") {
+        const comparison = comparePriorityValues(
+          a.querySelector('[data-field="priority"]')?.value,
+          b.querySelector('[data-field="priority"]')?.value
+        );
+        return comparison || issueIid(b) - issueIid(a);
+      }
+
+      const aDate = dateSortValue(a, currentOrderBy);
+      const bDate = dateSortValue(b, currentOrderBy);
+      if (!aDate && bDate) return 1;
+      if (aDate && !bDate) return -1;
+      return aDate.localeCompare(bDate) || issueIid(a) - issueIid(b);
+    });
+    table.tBodies[0].append(...rows);
+  }
+
+  function fieldAffectsCurrentSort(field) {
+    if (currentOrderBy === "priority") return field === "priority";
+    if (currentOrderBy === "due_date") return field === "due_date" || field === "plan_start";
+    if (currentOrderBy === "plan_start") {
+      return ["plan_start", "due_date", "estimate_duration", "estimate_hours"].includes(field);
+    }
+    return false;
+  }
 
   function encodeFilterParam(key) {
     return `${filterParamPrefix}${key}`;
@@ -766,9 +841,9 @@ if (table) {
 
     try {
       const result = await patchIssue(projectId, issueIid, field, target.value);
-      if (field === "plan_start" && result.due_date) {
+      if (field === "plan_start" && result.due_date !== undefined) {
         const dueDateInput = row.querySelector('[data-field="due_date"]');
-        if (dueDateInput) dueDateInput.value = result.due_date;
+        if (dueDateInput) dueDateInput.value = result.due_date || "";
       }
       if ((field === "due_date" || field === "estimate_duration" || field === "estimate_hours") && result.plan_start !== undefined) {
         const planStartInput = row.querySelector('[data-field="plan_start"]');
@@ -792,6 +867,7 @@ if (table) {
         target.dataset.empty = target.value ? "false" : "true";
         applyHeaderFilters();
       }
+      if (fieldAffectsCurrentSort(field)) sortIssueRows();
       target.classList.remove("error");
       showToast("已更新");
     } catch (error) {
