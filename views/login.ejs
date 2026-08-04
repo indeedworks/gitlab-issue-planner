@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <%- include("partials/head", { title }) %>
+  <body>
+    <main class="auth-shell">
+      <section class="auth-panel">
+        <div>
+          <p class="eyebrow">GitLab Issues Plan</p>
+          <h1>开发计划管理工具</h1>
+          <p class="muted">通过 GitLab OAuth 登录后，选择项目查看和维护 issues 开发计划。</p>
+        </div>
+
+        <% if (missingConfig.length) { %>
+          <div class="notice danger">
+            缺少环境变量：<strong><%= missingConfig.join(", ") %></strong>
+          </div>
+        <% } %>
+
+        <a class="primary-action" href="/auth/gitlab<%= returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : "" %>">使用 GitLab 登录</a>
+      </section>
+    </main>
+  </body>
+</html>

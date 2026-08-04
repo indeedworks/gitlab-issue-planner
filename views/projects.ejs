@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <%- include("partials/head", { title }) %>
+  <body>
+    <%- include("partials/topbar") %>
+    <main class="page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Projects</p>
+          <h1>选择项目</h1>
+        </div>
+        <form class="search-form" method="get" action="/">
+          <input name="search" value="<%= search %>" placeholder="搜索项目" />
+          <button type="submit">搜索</button>
+        </form>
+      </div>
+
+      <section class="project-grid">
+        <% projects.forEach((project) => { %>
+          <a class="project-card" href="/projects/<%= encodeURIComponent(project.id) %>">
+            <span class="project-name"><%= project.name_with_namespace %></span>
+            <span class="project-meta"><%= project.visibility %> · <%= project.default_branch || "no branch" %></span>
+          </a>
+        <% }) %>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

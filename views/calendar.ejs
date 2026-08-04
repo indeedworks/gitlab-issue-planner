@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <%- include("partials/head", { title }) %>
+  <body>
+    <%- include("partials/topbar") %>
+    <main class="workspace calendar-workspace">
+      <section class="calendar-shell">
+        <header class="calendar-toolbar">
+          <div>
+            <h1><%= calendar.title %></h1>
+            <span><%= issues.length %> 个 issues</span>
+          </div>
+          <nav class="calendar-nav">
+            <a class="secondary-action compact-action" href="<%= previousMonthUrl %>">上一月</a>
+            <a class="secondary-action compact-action" href="<%= listUrl %>">列表模式</a>
+            <a class="secondary-action compact-action" href="<%= nextMonthUrl %>">下一月</a>
+          </nav>
+        </header>
+
+        <div class="calendar-board">
+          <% ["周一", "周二", "周三", "周四", "周五", "周六", "周日"].forEach((weekday) => { %>
+            <div class="calendar-weekday"><%= weekday %></div>
+          <% }) %>
+
+          <% calendar.weeks.forEach((week) => { %>
+            <div class="calendar-week" style="--lane-count: <%= week.laneCount %>;">
+              <% week.days.forEach((day, dayIndex) => { %>
+                <section
+                  class="calendar-day <%= day.inMonth ? "" : "outside-month" %> <%= day.isToday ? "today" : "" %> <%= day.isWorkday ? "" : "rest-day" %>"
+                  style="grid-column: <%= dayIndex + 1 %>;"
+                >
+                  <span><%= day.day %></span>
+                  <% if (!day.isWorkday) { %><small>休</small><% } %>
+                </section>
+              <% }) %>
+              <div class="calendar-week-bars">
+                <% week.segments.forEach((segment) => { %>
+                  <a
+                    class="calendar-bar <%= segment.continuesBefore ? "continues-before" : "" %> <%= segment.continuesAfter ? "continues-after" : "" %>"
+                    style="grid-column: <%= segment.columnStart %> / <%= segment.columnEnd %>; grid-row: <%= segment.lane + 2 %>;"
+                    href="<%= segment.item.webUrl %>"
+                    target="_blank"
+                    rel="noreferrer"
+                    title="#<%= segment.item.iid %> <%= segment.item.title %>"
+                  >
+                    <strong>#<%= segment.item.iid %></strong>
+                    <span><%= segment.item.title %></span>
+                  </a>
+                <% }) %>
+                <% if (week.hiddenCount) { %>
+                  <div class="calendar-hidden-count" style="grid-row: 5;">+<%= week.hiddenCount %></div>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+
+        <% if (calendar.unscheduled.length) { %>
+          <section class="unscheduled-issues">
+            <h2>未设置截止日期</h2>
+            <div>
+              <% calendar.unscheduled.forEach((item) => { %>
+                <a href="<%= item.webUrl %>" target="_blank" rel="noreferrer">#<%= item.iid %> <%= item.title %></a>
+              <% }) %>
+            </div>
+          </section>
+        <% } %>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

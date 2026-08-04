@@ -1,0 +1,86 @@
+<header class="topbar">
+  <div class="topbar-main">
+    <a class="brand" href="/">GitLab Plan</a>
+    <% if (typeof project !== "undefined" && project) { %>
+      <span class="topbar-divider"></span>
+      <a
+        class="back-link issue-preview-trigger"
+        href="<%= project.web_url %>/-/wikis/home"
+        data-issue-preview-url="<%= project.web_url %>/-/wikis/home"
+        data-issue-preview-title="<%= project.name_with_namespace %> Wiki"
+      >项目</a>
+      <a class="topbar-title" href="<%= project.web_url %>/-/issues" target="_blank" rel="noreferrer"><%= project.name_with_namespace %></a>
+      <span class="issue-count" data-issue-count><%= typeof issues !== "undefined" ? issues.length : 0 %> 个 issues</span>
+    <% } %>
+  </div>
+  <% if (typeof project !== "undefined" && project) { %>
+    <form class="topbar-filter-controls" method="get">
+      <% (preservedTopbarParams || []).forEach(([key, value]) => { %>
+        <input type="hidden" name="<%= key %>" value="<%= value %>" data-preserved-query="true" />
+      <% }) %>
+      <label class="topbar-filter">
+        <span>里程碑</span>
+        <select name="milestone">
+          <option value="">全部</option>
+          <option value="<%= noMilestoneFilter %>" <%= filters.milestone === noMilestoneFilter ? "selected" : "" %>>无里程碑</option>
+          <% milestones.forEach((milestone) => { %>
+            <option value="<%= milestone.title %>" <%= filters.milestone === milestone.title ? "selected" : "" %>><%= milestone.title %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label class="topbar-filter">
+        <span>优先级</span>
+        <select name="priority">
+          <option value="">全部</option>
+          <% priorities.forEach((priority) => { %>
+            <option value="<%= priority %>" <%= filters.priority === priority ? "selected" : "" %>><%= priority %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label class="topbar-filter">
+        <span>排序</span>
+        <select name="orderBy">
+          <option value="iid" <%= filters.orderBy === "iid" ? "selected" : "" %>>issues 编号</option>
+          <option value="priority" <%= filters.orderBy === "priority" ? "selected" : "" %>>优先级</option>
+          <option value="plan_start" <%= filters.orderBy === "plan_start" ? "selected" : "" %>>开始日期</option>
+          <option value="due_date" <%= filters.orderBy === "due_date" ? "selected" : "" %>>截止日期</option>
+        </select>
+      </label>
+      <label class="topbar-filter topbar-toggle">
+        <input type="checkbox" name="includeClosed" value="1" <%= filters.includeClosed ? "checked" : "" %> style="min-width: unset;"/>
+        <span>包含已关闭</span>
+      </label>
+    </form>
+  <% } %>
+  <div class="topbar-user">
+    <% if (typeof project !== "undefined" && project) { %>
+      <% if (typeof isCalendarMode !== "undefined" && isCalendarMode) { %>
+        <a class="secondary-action compact-action" data-mode-link data-mode-base="/projects/<%= encodeURIComponent(project.id) %>" href="/projects/<%= encodeURIComponent(project.id) %><%= currentQueryString %>">列表模式</a>
+      <% } else { %>
+        <% if (user) { %>
+          <a
+            class="secondary-action compact-action"
+            data-acceptance-filter
+            data-current-user-filter-name="<%= currentUserFilterName %>"
+            data-acceptance-status="<%= acceptanceIssueStatus %>"
+            href="/projects/<%= encodeURIComponent(project.id) %><%= acceptanceIssueQueryString %>"
+          >待我验收/测试</a>
+        <% } %>
+        <a class="secondary-action compact-action" data-mode-link data-mode-base="/projects/<%= encodeURIComponent(project.id) %>/calendar" href="/projects/<%= encodeURIComponent(project.id) %>/calendar<%= currentQueryString %>">日历模式</a>
+      <% } %>
+      <a class="secondary-action compact-action" data-new-issue-link href="<%= project.web_url %>/-/issues/new" target="_blank" rel="noreferrer">新建</a>
+    <% } %>
+    <% if (user) { %>
+      <div class="user-menu">
+        <button class="user-menu-button" type="button" aria-expanded="false" aria-haspopup="menu">
+          <span><%= user.name || user.username %></span>
+        </button>
+        <div class="user-menu-popover" role="menu" hidden>
+          <form method="post" action="/logout">
+            <button type="submit" role="menuitem">退出</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</header>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <%- include("partials/head", { title }) %>
+  <body>
+    <%- include("partials/topbar") %>
+    <main class="workspace">
+      <section class="table-shell">
+        <table class="issue-table" data-project-id="<%= project.id %>" data-order-by="<%= filters.orderBy %>">
+          <thead>
+            <tr>
+              <th class="issue-id-col">#</th>
+              <th class="title-col">功能描述</th>
+              <th class="label-col milestone-col"><button class="th-filter" type="button" data-label-filter="里程碑"><span>里程碑</span><span class="filter-count"></span></button></th>
+              <th class="label-col compact-label-col"><button class="th-filter" type="button" data-label-filter="需求类型"><span>需求类型</span><span class="filter-count"></span></button></th>
+              <th class="label-col"><button class="th-filter" type="button" data-label-filter="项目"><span>项目</span><span class="filter-count"></span></button></th>
+              <th class="label-col issue-type-col"><button class="th-filter" type="button" data-label-filter="问题类型"><span>问题类型</span><span class="filter-count"></span></button></th>
+              <th class="label-col compact-label-col"><button class="th-filter" type="button" data-label-filter="问题状态"><span>问题状态</span><span class="filter-count"></span></button></th>
+              <% dynamicLabelColumns.forEach((column) => { %>
+                <th class="label-col"><button class="th-filter" type="button" data-label-filter="<%= column.key %>"><span><%= column.key %></span><span class="filter-count"></span></button></th>
+              <% }) %>
+              <th class="date-col">计划开始日期</th>
+              <th class="date-col">计划完成日期</th>
+              <th class="duration-col compact-duration-col">预估工时</th>
+              <th class="label-col compact-label-col priority-col"><button class="th-filter" type="button" data-label-filter="优先级"><span>优先级</span><span class="filter-count"></span></button></th>
+              <th class="user-col"><button class="th-filter" type="button" data-label-filter="发现者"><span>发现者</span><span class="filter-count"></span></button></th>
+              <th class="assignee-col"><button class="th-filter" type="button" data-label-filter="负责人"><span>负责人</span><span class="filter-count"></span></button></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% issues.forEach((issue) => {
+              const labels = issueLabelMap(issue.labels || []);
+              const planStart = inferPlanStart(issue.due_date, issue.time_stats?.time_estimate);
+              const currentIssueStatus = labelValue(issue.labels || [], "问题状态");
+              const currentIssueStatusColor = issueStatusColors.get(currentIssueStatus) || {};
+              const currentPriority = labelValue(issue.labels || [], "优先级");
+            %>
+              <tr
+                data-issue-iid="<%= issue.iid %>"
+                data-issue-title="<%= issue.title %>"
+                data-issue-url="<%= issue.web_url %>"
+                data-issue-assignees="<%= (issue.assignees || []).map((assignee) => assignee.name).join("、") || "未分配" %>"
+                data-issue-state="<%= issue.state %>"
+                class="<%= issue.state === "closed" ? "closed-issue" : "" %>"
+              >
+                <td class="issue-id-col">
+                  <a
+                    class="issue-link issue-preview-trigger"
+                    href="<%= issue.web_url %>"
+                    target="_blank"
+                    rel="noreferrer"
+                    data-issue-preview-url="<%= issue.web_url %>"
+                    data-issue-preview-title="#<%= issue.iid %> <%= issue.title %>"
+                  >#<%= issue.iid %></a>
+                </td>
+                <td class="title-col wrap-cell issue-title-cell">
+                  <span class="issue-title-text"><%= issue.title %></span>
+                  <% if (issue.state === "closed") { %>
+                    <span class="issue-state-badge">已关闭</span>
+                  <% } %>
+                </td>
+                <td class="label-col milestone-col" data-label-value="<%= issue.milestone?.title || "无里程碑" %>">
+                  <select class="cell-select milestone-select editable-cell" data-field="milestone_id" disabled>
+                    <option value="" <%= issue.milestone ? "" : "selected" %>>无里程碑</option>
+                    <% if (issue.milestone && !milestones.some((milestone) => milestone.id === issue.milestone.id)) { %>
+                      <option value="<%= issue.milestone.id %>" selected><%= issue.milestone.title %></option>
+                    <% } %>
+                    <% milestones.forEach((milestone) => { %>
+                      <option value="<%= milestone.id %>" <%= issue.milestone?.id === milestone.id ? "selected" : "" %>><%= milestone.title %></option>
+                    <% }) %>
+                  </select>
+                </td>
+                <td class="label-col compact-label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "需求类型") %>"><%= labelValue(issue.labels || [], "需求类型") %></td>
+                <td class="label-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "项目") %>"><%= labelValue(issue.labels || [], "项目") %></td>
+                <td class="label-col issue-type-col wrap-cell" data-label-value="<%= labelValue(issue.labels || [], "问题类型") %>"><%= labelValue(issue.labels || [], "问题类型") %></td>
+                <td
+                  class="label-col compact-label-col wrap-cell issue-status-cell"
+                  data-label-value="<%= currentIssueStatus %>"
+                  style="<%= currentIssueStatusColor.color ? `--issue-status-fg: ${currentIssueStatusColor.color};` : "" %>"
+                >
+                  <select class="cell-select issue-status-select editable-cell" data-field="issue_status" data-empty="<%= currentIssueStatus ? "false" : "true" %>" disabled>
+                    <option value="" <%= currentIssueStatus ? "" : "selected" %>>无</option>
+                    <% if (currentIssueStatus && !issueStatusOptions.includes(currentIssueStatus)) { %>
+                      <option value="<%= currentIssueStatus %>" selected><%= currentIssueStatus %></option>
+                    <% } %>
+                    <% issueStatusOptions.forEach((status) => { %>
+                      <option value="<%= status %>" <%= currentIssueStatus === status ? "selected" : "" %>><%= status %></option>
+                    <% }) %>
+                  </select>
+                </td>
+                <% dynamicLabelColumns.forEach((column) => { %>
+                  <td class="label-col wrap-cell" data-label-value="<%= (labels.get(column.key) || []).join("、") %>"><%= (labels.get(column.key) || []).join("、") %></td>
+                <% }) %>
+                <td>
+                  <input class="cell-input editable-cell" type="date" data-field="plan_start" data-empty="<%= planStart ? "false" : "true" %>" value="<%= planStart %>" disabled />
+                </td>
+                <td>
+                  <input class="cell-input editable-cell" type="date" data-field="due_date" data-empty="<%= issue.due_date ? "false" : "true" %>" value="<%= issue.due_date || "" %>" disabled />
+                </td>
+                <td>
+                  <input class="cell-input compact-duration editable-cell" type="text" data-field="estimate_duration" value="<%= secondsToDuration(issue.time_stats?.time_estimate) %>" placeholder="8h" disabled />
+                </td>
+                <td class="label-col compact-label-col priority-col wrap-cell" data-label-value="<%= currentPriority %>">
+                  <select class="cell-select priority-select editable-cell" data-field="priority" data-empty="<%= currentPriority ? "false" : "true" %>" disabled>
+                    <option value="" <%= currentPriority ? "" : "selected" %>>无</option>
+                    <% if (currentPriority && !priorityOptions.includes(currentPriority)) { %>
+                      <option value="<%= currentPriority %>" selected><%= currentPriority %></option>
+                    <% } %>
+                    <% priorityOptions.forEach((priority) => { %>
+                      <option value="<%= priority %>" <%= currentPriority === priority ? "selected" : "" %>><%= priority %></option>
+                    <% }) %>
+                  </select>
+                </td>
+                <td class="user-col wrap-cell" data-label-value="<%= issue.author?.name || "" %>"><%= issue.author?.name || "" %></td>
+                <td class="assignee-col" data-label-value="<%= (issue.assignees || []).map((assignee) => assignee.name).join("、") || "未分配" %>">
+                  <select class="cell-select editable-cell" data-field="assignee_id" disabled>
+                    <option value="">未分配</option>
+                    <% members.forEach((member) => { %>
+                      <option value="<%= member.id %>" <%= issue.assignees?.some((assignee) => assignee.id === member.id) ? "selected" : "" %>><%= member.name %></option>
+                    <% }) %>
+                  </select>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </section>
+      <div class="toast" id="toast" hidden></div>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
