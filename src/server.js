@@ -22,7 +22,16 @@ import {
   updateIssue
 } from "./gitlab.js";
 import { buildIssuePdfHtml, generateIssuePdf, issuePdfFilename } from "./issue-pdf.js";
-import { buildLabelColumns, issueLabelMap, labelValue, scopedLabelColorMap, scopedLabelValues, setScopedLabel } from "./labels.js";
+import {
+  buildLabelColumns,
+  issueLabelMap,
+  labelValue,
+  scopedLabelColorMap,
+  scopedLabelValues,
+  setBooleanLabel,
+  setScopedLabel,
+  splitLabel
+} from "./labels.js";
 import { inferDueDate, inferPlanStart, normalizeGitLabDuration, secondsToDuration } from "./dates.js";
 import { applyHeaderFilters, buildCalendar, headerFiltersFromQuery } from "./calendar.js";
 
@@ -458,6 +467,27 @@ app.patch(
         issue: updated,
         value: labelValue(updated.labels || nextLabels, "优先级")
       });
+    }
+
+    if (field === "boolean_label") {
+      const label = String(req.body.label || "").trim();
+      if (!label || splitLabel(label).kind !== "boolean") {
+        return res.status(400).json({ ok: false, message: "无效的标签" });
+      }
+      if (!["是", "否"].includes(value)) {
+        return res.status(400).json({ ok: false, message: "标签值只能是“是”或“否”" });
+      }
+
+      const projectLabels = await listProjectLabels(req.session, projectId);
+      const labelExists = projectLabels.some((item) => (typeof item === "string" ? item : item?.name) === label);
+      if (!labelExists) {
+        return res.status(400).json({ ok: false, message: "请选择项目已有的标签" });
+      }
+
+      const issue = await getIssue(req.session, projectId, issueIid);
+      const nextLabels = setBooleanLabel(issue.labels || [], label, value === "是");
+      const updated = await updateIssue(req.session, projectId, issueIid, { labels: nextLabels.join(",") });
+      return res.json({ ok: true, issue: updated, value });
     }
 
     if (field === "state_event") {

@@ -88,7 +88,18 @@
                   </select>
                 </td>
                 <% dynamicLabelColumns.forEach((column) => { %>
-                  <td class="label-col wrap-cell" data-label-value="<%= (labels.get(column.key) || []).join("、") %>"><%= (labels.get(column.key) || []).join("、") %></td>
+                  <% if (column.kind === "boolean") {
+                    const booleanLabelEnabled = (issue.labels || []).includes(column.key);
+                  %>
+                    <td class="label-col wrap-cell" data-label-value="<%= booleanLabelEnabled ? "是" : "否" %>">
+                      <select class="cell-select editable-cell" data-field="boolean_label" data-label="<%= column.key %>" disabled>
+                        <option value="是" <%= booleanLabelEnabled ? "selected" : "" %>>是</option>
+                        <option value="否" <%= booleanLabelEnabled ? "" : "selected" %>>否</option>
+                      </select>
+                    </td>
+                  <% } else { %>
+                    <td class="label-col wrap-cell" data-label-value="<%= (labels.get(column.key) || []).join("、") %>"><%= (labels.get(column.key) || []).join("、") %></td>
+                  <% } %>
                 <% }) %>
                 <td>
                   <input class="cell-input editable-cell" type="date" data-field="plan_start" data-empty="<%= planStart ? "false" : "true" %>" value="<%= planStart %>" disabled />

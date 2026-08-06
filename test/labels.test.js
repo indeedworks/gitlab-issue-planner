@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { comparePriorityValues, labelValue, scopedLabelValues, setScopedLabel } from "../src/labels.js";
+import { comparePriorityValues, labelValue, scopedLabelValues, setBooleanLabel, setScopedLabel } from "../src/labels.js";
 
 test("setScopedLabel replaces priority while preserving unrelated labels", () => {
   const labels = ["项目：门户", "优先级：低", "问题状态：处理中"];
@@ -14,6 +14,15 @@ test("setScopedLabel removes full-width and ASCII scoped priority labels when cl
   const labels = ["优先级：高", "优先级:低", "后端"];
 
   assert.deepEqual(setScopedLabel(labels, "优先级", ""), ["后端"]);
+});
+
+test("setBooleanLabel adds and removes an unscoped label", () => {
+  assert.deepEqual(setBooleanLabel(["后端"], "需评审", true), ["后端", "需评审"]);
+  assert.deepEqual(setBooleanLabel(["后端", "需评审"], "需评审", false), ["后端"]);
+});
+
+test("setBooleanLabel does not duplicate an enabled label", () => {
+  assert.deepEqual(setBooleanLabel(["后端", "需评审"], "需评审", true), ["后端", "需评审"]);
 });
 
 test("scopedLabelValues returns project priority options without duplicates", () => {

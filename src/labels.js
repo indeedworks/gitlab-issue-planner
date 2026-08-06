@@ -103,6 +103,12 @@ export function setScopedLabel(labels, key, value) {
   return next;
 }
 
+export function setBooleanLabel(labels, label, enabled) {
+  const next = labels.filter((item) => item !== label);
+  if (enabled) next.push(label);
+  return next;
+}
+
 export function comparePriorityValues(a, b) {
   const priorityRank = (value) => {
     const normalized = String(value || "").trim().toLowerCase();

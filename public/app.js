@@ -123,11 +123,11 @@ function previewTriggerFromEvent(event) {
   return event.target instanceof Element ? event.target.closest(".issue-preview-trigger") : null;
 }
 
-async function patchIssue(projectId, issueIid, field, value) {
+async function patchIssue(projectId, issueIid, field, value, extra = {}) {
   const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/issues/${issueIid}`, {
     method: "PATCH",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ field, value })
+    body: JSON.stringify({ field, value, ...extra })
   });
 
   const result = await response.json();
@@ -847,7 +847,8 @@ if (table) {
     target.disabled = true;
 
     try {
-      const result = await patchIssue(projectId, issueIid, field, target.value);
+      const extra = field === "boolean_label" ? { label: target.dataset.label } : {};
+      const result = await patchIssue(projectId, issueIid, field, target.value, extra);
       if (field === "plan_start" && result.due_date !== undefined) {
         const dueDateInput = row.querySelector('[data-field="due_date"]');
         if (dueDateInput) {
@@ -878,6 +879,11 @@ if (table) {
         const cell = target.closest("td");
         cell.dataset.labelValue = result.value || target.value;
         target.dataset.empty = target.value ? "false" : "true";
+        applyHeaderFilters();
+      }
+      if (field === "boolean_label") {
+        const cell = target.closest("td");
+        cell.dataset.labelValue = result.value || target.value;
         applyHeaderFilters();
       }
       if (fieldAffectsCurrentSort(field)) sortIssueRows();
