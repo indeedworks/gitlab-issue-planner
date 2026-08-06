@@ -442,10 +442,8 @@ if (table) {
   }
 
   function formatEstimateTotal(seconds) {
-    const totalHours = seconds / 3600;
-    const days = Math.floor(totalHours / 8);
-    const hours = Math.round((totalHours - days * 8) * 10) / 10;
-    return `${days}天${hours}小时`;
+    const personDays = Math.round(seconds / 3600 / 8 * 10) / 10;
+    return `${personDays} 人/日`;
   }
 
   function applyHeaderFilters() {

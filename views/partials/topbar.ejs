@@ -11,11 +11,11 @@
       >项目</a>
       <a class="topbar-title" href="<%= project.web_url %>/-/issues" target="_blank" rel="noreferrer"><%= project.name_with_namespace %></a>
       <% if (typeof issues !== "undefined") {
-        const totalEstimateHours = issues.reduce((total, issue) => total + (Number(issue.time_stats?.time_estimate) || 0), 0) / 3600;
-        const totalEstimateDays = Math.floor(totalEstimateHours / 8);
-        const remainingEstimateHours = Math.round((totalEstimateHours - totalEstimateDays * 8) * 10) / 10;
+        const totalEstimatePersonDays = Math.round(
+          issues.reduce((total, issue) => total + (Number(issue.time_stats?.time_estimate) || 0), 0) / 3600 / 8 * 10
+        ) / 10;
       %>
-        <span class="issue-count" data-issue-count><%= issues.length %> 个 issues / <%= totalEstimateDays %>天<%= remainingEstimateHours %>小时</span>
+        <span class="issue-count" data-issue-count><%= issues.length %> 个 issues / <%= totalEstimatePersonDays %> 人/日</span>
       <% } %>
     <% } %>
   </div>
