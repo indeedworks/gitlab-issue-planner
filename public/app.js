@@ -825,6 +825,10 @@ if (table) {
     (event) => {
       const control = event.target.closest("td")?.querySelector(".editable-cell");
       if (!control) return;
+      if (control.dataset.field === "boolean_label") {
+        control.dataset.originalValue = control.value;
+        if (!control.value) control.value = "否";
+      }
       setControlEditable(control, true);
       window.setTimeout(() => {
         control.focus();
@@ -883,16 +887,21 @@ if (table) {
       }
       if (field === "boolean_label") {
         const cell = target.closest("td");
-        cell.dataset.labelValue = result.value || target.value;
+        cell.dataset.labelValue = target.value === "是" ? "是" : "";
+        if (target.value === "否") target.value = "";
         applyHeaderFilters();
       }
       if (fieldAffectsCurrentSort(field)) sortIssueRows();
       target.classList.remove("error");
       showToast("已更新");
     } catch (error) {
+      if (field === "boolean_label" && target.dataset.originalValue !== undefined) {
+        target.value = target.dataset.originalValue;
+      }
       target.classList.add("error");
       showToast(error.message, "error");
     } finally {
+      if (field === "boolean_label") delete target.dataset.originalValue;
       target.classList.remove("saving");
       target.disabled = false;
       setControlEditable(target, false);
@@ -904,7 +913,13 @@ if (table) {
     (event) => {
       const target = event.target;
       if (!target.classList?.contains("editable-cell") || target.classList.contains("saving")) return;
-      window.setTimeout(() => setControlEditable(target, false), 120);
+      window.setTimeout(() => {
+        if (target.dataset.field === "boolean_label" && target.dataset.originalValue !== undefined) {
+          target.value = target.dataset.originalValue;
+          delete target.dataset.originalValue;
+        }
+        setControlEditable(target, false);
+      }, 120);
     },
     true
   );

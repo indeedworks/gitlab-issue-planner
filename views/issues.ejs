@@ -91,10 +91,11 @@
                   <% if (column.kind === "boolean") {
                     const booleanLabelEnabled = (issue.labels || []).includes(column.key);
                   %>
-                    <td class="label-col wrap-cell" data-label-value="<%= booleanLabelEnabled ? "是" : "否" %>">
+                    <td class="label-col wrap-cell" data-label-value="<%= booleanLabelEnabled ? "是" : "" %>">
                       <select class="cell-select editable-cell" data-field="boolean_label" data-label="<%= column.key %>" disabled>
+                        <option value="" <%= booleanLabelEnabled ? "" : "selected" %>></option>
                         <option value="是" <%= booleanLabelEnabled ? "selected" : "" %>>是</option>
-                        <option value="否" <%= booleanLabelEnabled ? "" : "selected" %>>否</option>
+                        <option value="否">否</option>
                       </select>
                     </td>
                   <% } else { %>
