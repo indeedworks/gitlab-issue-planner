@@ -43,6 +43,7 @@ function ensureIssuePreview() {
       <div class="issue-preview-title"></div>
       <div class="issue-preview-actions">
         <a class="issue-preview-open" href="#" target="_blank" rel="noreferrer">打开</a>
+        <button class="issue-preview-refresh" type="button" aria-label="刷新预览" title="刷新预览">刷新</button>
         <button class="issue-preview-close" type="button" aria-label="关闭预览">×</button>
       </div>
     </div>
@@ -52,6 +53,18 @@ function ensureIssuePreview() {
 
   issuePreview.addEventListener("pointerenter", () => {
     window.clearTimeout(issuePreviewCloseTimer);
+  });
+  const frame = issuePreview.querySelector(".issue-preview-frame");
+  const refreshButton = issuePreview.querySelector(".issue-preview-refresh");
+  refreshButton.addEventListener("click", () => {
+    if (!frame.src) return;
+    refreshButton.disabled = true;
+    refreshButton.textContent = "刷新中…";
+    frame.src = frame.src;
+  });
+  frame.addEventListener("load", () => {
+    refreshButton.disabled = false;
+    refreshButton.textContent = "刷新";
   });
   issuePreview.querySelector(".issue-preview-close").addEventListener("click", hideIssuePreview);
   return issuePreview;

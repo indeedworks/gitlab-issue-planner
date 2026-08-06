@@ -1033,6 +1033,7 @@ select:focus {
 }
 
 .issue-preview-open,
+.issue-preview-refresh,
 .issue-preview-close {
   min-height: 28px;
   display: inline-flex;
@@ -1050,16 +1051,26 @@ select:focus {
   padding: 0 10px;
 }
 
+.issue-preview-refresh {
+  padding: 0 10px;
+}
+
 .issue-preview-close {
   width: 30px;
   padding: 0;
 }
 
 .issue-preview-open:hover,
+.issue-preview-refresh:hover,
 .issue-preview-close:hover {
   border-color: var(--accent);
   color: var(--accent);
   background: var(--surface-soft-blue);
+}
+
+.issue-preview-refresh:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .issue-preview-frame {
