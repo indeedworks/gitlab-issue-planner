@@ -10,7 +10,13 @@
         data-issue-preview-title="<%= project.name_with_namespace %> Wiki"
       >项目</a>
       <a class="topbar-title" href="<%= project.web_url %>/-/issues" target="_blank" rel="noreferrer"><%= project.name_with_namespace %></a>
-      <span class="issue-count" data-issue-count><%= typeof issues !== "undefined" ? issues.length : 0 %> 个 issues</span>
+      <% if (typeof issues !== "undefined") {
+        const totalEstimateHours = issues.reduce((total, issue) => total + (Number(issue.time_stats?.time_estimate) || 0), 0) / 3600;
+        const totalEstimateDays = Math.floor(totalEstimateHours / 8);
+        const remainingEstimateHours = Math.round((totalEstimateHours - totalEstimateDays * 8) * 10) / 10;
+      %>
+        <span class="issue-count" data-issue-count><%= issues.length %> 个 issues / <%= totalEstimateDays %>天<%= remainingEstimateHours %>小时</span>
+      <% } %>
     <% } %>
   </div>
   <% if (typeof project !== "undefined" && project) { %>

@@ -134,13 +134,6 @@
               </tr>
             <% }) %>
           </tbody>
-          <tfoot>
-            <tr class="estimate-total-row">
-              <td colspan="<%= 9 + dynamicLabelColumns.length %>" class="estimate-total-label">合计</td>
-              <td class="estimate-total-value" data-estimate-total><%= secondsToDuration(issues.reduce((total, issue) => total + (Number(issue.time_stats?.time_estimate) || 0), 0)) || "0h" %></td>
-              <td colspan="3"></td>
-            </tr>
-          </tfoot>
         </table>
       </section>
       <div class="toast" id="toast" hidden></div>

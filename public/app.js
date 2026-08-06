@@ -441,13 +441,11 @@ if (table) {
     return `${Math.round(hours * 10) / 10}h`;
   }
 
-  function updateEstimateTotal() {
-    const totalCell = table.querySelector("[data-estimate-total]");
-    if (!totalCell) return;
-    const totalSeconds = issueRows()
-      .filter((row) => !row.hidden)
-      .reduce((total, row) => total + (Number(row.dataset.estimateSeconds) || 0), 0);
-    totalCell.textContent = formatEstimateDuration(totalSeconds);
+  function formatEstimateTotal(seconds) {
+    const totalHours = seconds / 3600;
+    const days = Math.floor(totalHours / 8);
+    const hours = Math.round((totalHours - days * 8) * 10) / 10;
+    return `${days}天${hours}小时`;
   }
 
   function applyHeaderFilters() {
@@ -461,11 +459,14 @@ if (table) {
       });
       row.hidden = !visible;
     });
+    const visibleRows = rows.filter((row) => !row.hidden);
     if (issueCount) {
-      const visibleCount = rows.filter((row) => !row.hidden).length;
-      issueCount.textContent = `${visibleCount} 个 issues`;
+      const totalSeconds = visibleRows.reduce(
+        (total, row) => total + (Number(row.dataset.estimateSeconds) || 0),
+        0
+      );
+      issueCount.textContent = `${visibleRows.length} 个 issues / ${formatEstimateTotal(totalSeconds)}`;
     }
-    updateEstimateTotal();
     updateFilterCounts();
   }
 
@@ -903,7 +904,7 @@ if (table) {
         const estimateSeconds = Number(result.issue?.time_stats?.time_estimate) || 0;
         row.dataset.estimateSeconds = String(estimateSeconds);
         target.value = estimateSeconds ? formatEstimateDuration(estimateSeconds) : "";
-        updateEstimateTotal();
+        applyHeaderFilters();
       }
       if (field === "milestone_id") {
         const cell = target.closest("td");
