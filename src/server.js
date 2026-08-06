@@ -311,7 +311,6 @@ async function projectPlanData(req) {
 
   const fixedLabelColumns = ["需求类型", "项目", "问题类型", "问题状态", "优先级"];
   const dynamicLabelColumns = buildLabelColumns(issues, fixedLabelColumns);
-  const priorities = [...new Set(issues.map((issue) => labelValue(issue.labels, "优先级")).filter(Boolean))];
   const priorityOptions = scopedLabelValues(projectLabels, "优先级");
   const issueStatusOptions = scopedLabelValues(projectLabels, "问题状态");
   const issueStatusColors = scopedLabelColorMap(projectLabels, "问题状态");
@@ -325,7 +324,6 @@ async function projectPlanData(req) {
     milestones,
     noMilestoneFilter: NO_MILESTONE_FILTER,
     filters,
-    priorities,
     priorityOptions,
     issueStatusOptions,
     issueStatusColors,

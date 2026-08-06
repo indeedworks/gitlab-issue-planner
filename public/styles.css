@@ -840,6 +840,20 @@ select:focus {
   opacity: 0.62;
 }
 
+.issue-table .estimate-total-row td {
+  background: var(--surface-muted);
+  color: var(--text-heading);
+  font-weight: 750;
+}
+
+.issue-table .estimate-total-label {
+  text-align: right;
+}
+
+.issue-table .estimate-total-value {
+  white-space: nowrap;
+}
+
 .title-col {
   width: 480px;
   overflow-wrap: anywhere;

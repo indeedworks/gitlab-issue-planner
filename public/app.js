@@ -431,6 +431,25 @@ if (table) {
     });
   }
 
+  function formatEstimateDuration(seconds) {
+    const hours = seconds / 3600;
+    if (!hours) return "0h";
+    if (hours % 160 === 0) return `${hours / 160}mo`;
+    if (hours % 40 === 0) return `${hours / 40}w`;
+    if (hours % 8 === 0) return `${hours / 8}d`;
+    if (Number.isInteger(hours)) return `${hours}h`;
+    return `${Math.round(hours * 10) / 10}h`;
+  }
+
+  function updateEstimateTotal() {
+    const totalCell = table.querySelector("[data-estimate-total]");
+    if (!totalCell) return;
+    const totalSeconds = issueRows()
+      .filter((row) => !row.hidden)
+      .reduce((total, row) => total + (Number(row.dataset.estimateSeconds) || 0), 0);
+    totalCell.textContent = formatEstimateDuration(totalSeconds);
+  }
+
   function applyHeaderFilters() {
     const rows = [...table.tBodies[0].rows];
     rows.forEach((row) => {
@@ -446,6 +465,7 @@ if (table) {
       const visibleCount = rows.filter((row) => !row.hidden).length;
       issueCount.textContent = `${visibleCount} 个 issues`;
     }
+    updateEstimateTotal();
     updateFilterCounts();
   }
 
@@ -878,6 +898,12 @@ if (table) {
           planStartInput.value = result.plan_start || "";
           syncDateInputEmptyState(planStartInput);
         }
+      }
+      if (field === "estimate_duration" || field === "estimate_hours") {
+        const estimateSeconds = Number(result.issue?.time_stats?.time_estimate) || 0;
+        row.dataset.estimateSeconds = String(estimateSeconds);
+        target.value = estimateSeconds ? formatEstimateDuration(estimateSeconds) : "";
+        updateEstimateTotal();
       }
       if (field === "milestone_id") {
         const cell = target.closest("td");
