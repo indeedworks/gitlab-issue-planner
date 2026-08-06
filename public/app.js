@@ -827,7 +827,6 @@ if (table) {
       if (!control) return;
       if (control.dataset.field === "boolean_label") {
         control.dataset.originalValue = control.value;
-        if (!control.value) control.value = "否";
       }
       setControlEditable(control, true);
       window.setTimeout(() => {
@@ -888,7 +887,7 @@ if (table) {
       if (field === "boolean_label") {
         const cell = target.closest("td");
         cell.dataset.labelValue = target.value === "是" ? "是" : "";
-        if (target.value === "否") target.value = "";
+        target.dataset.empty = target.value === "是" ? "false" : "true";
         applyHeaderFilters();
       }
       if (fieldAffectsCurrentSort(field)) sortIssueRows();

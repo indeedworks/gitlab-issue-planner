@@ -1109,6 +1109,10 @@ select:focus {
   width: 100%;
 }
 
+.boolean-label-select[data-empty="true"]:disabled {
+  color: transparent;
+}
+
 .issue-status-cell {
   color: var(--issue-status-fg, var(--text));
 }
