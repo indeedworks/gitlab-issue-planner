@@ -15,7 +15,7 @@
           issues.reduce((total, issue) => total + (Number(issue.time_stats?.time_estimate) || 0), 0) / 3600 / 8 * 10
         ) / 10;
       %>
-        <span class="issue-count" data-issue-count><%= issues.length %> 个 issues / <%= totalEstimatePersonDays %> 人/日</span>
+        <span class="issue-count" data-issue-count><%= issues.length %> 个 issues - <%= totalEstimatePersonDays %> 人/日</span>
       <% } %>
     <% } %>
   </div>

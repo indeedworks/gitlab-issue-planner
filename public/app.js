@@ -463,7 +463,7 @@ if (table) {
         (total, row) => total + (Number(row.dataset.estimateSeconds) || 0),
         0
       );
-      issueCount.textContent = `${visibleRows.length} 个 issues / ${formatEstimateTotal(totalSeconds)}`;
+      issueCount.textContent = `${visibleRows.length} 个 issues - ${formatEstimateTotal(totalSeconds)}`;
     }
     updateFilterCounts();
   }
