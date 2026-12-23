@@ -38,7 +38,6 @@
                 data-issue-iid="<%= issue.iid %>"
                 data-issue-title="<%= issue.title %>"
                 data-issue-url="<%= issue.web_url %>"
-                data-issue-assignees="<%= (issue.assignees || []).map((assignee) => assignee.name).join("、") || "未分配" %>"
                 data-issue-state="<%= issue.state %>"
                 data-estimate-seconds="<%= Number(issue.time_stats?.time_estimate) || 0 %>"
                 class="<%= issue.state === "closed" ? "closed-issue" : "" %>"

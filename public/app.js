@@ -600,11 +600,17 @@ if (table) {
   }
 
   async function copySelectedIssueLinks(rows) {
+    const text = rows.map((row) => row.dataset.issueUrl).join("\n");
+    await writeClipboard(text);
+    showToast(`已复制 ${rows.length} 个链接`);
+  }
+
+  async function copySelectedIssueTitlesAndLinks(rows) {
     const text = rows
-      .map((row) => `${row.dataset.issueTitle}-${row.dataset.issueAssignees || "未分配"}\n${row.dataset.issueUrl}`)
+      .map((row) => `${row.dataset.issueTitle}\n${row.dataset.issueUrl}`)
       .join("\n\n");
     await writeClipboard(text);
-    showToast(`已复制 ${rows.length} 个 Issues`);
+    showToast(`已复制 ${rows.length} 个 Issue 的标题和链接`);
   }
 
   async function copySelectedIssueTitles(rows) {
@@ -744,6 +750,7 @@ if (table) {
       try {
         if (action === "copy-title") await copySelectedIssueTitles(rows);
         else if (action === "copy-link") await copySelectedIssueLinks(rows);
+        else if (action === "copy-title-link") await copySelectedIssueTitlesAndLinks(rows);
         else if (action === "copy-commit") await copyGitCommitCommand(rows);
         else if (action === "export-pdf") await exportIssuePdf(rows[0]);
         else await changeSelectedIssueStates(rows, action);
@@ -780,6 +787,7 @@ if (table) {
 
     addIssueContextAction(issueContextMenu, `复制标题（${rows.length}）`, "copy-title", rows);
     addIssueContextAction(issueContextMenu, `复制 Issues 链接（${rows.length}）`, "copy-link", rows);
+    addIssueContextAction(issueContextMenu, `复制标题和链接（${rows.length}）`, "copy-title-link", rows);
     addIssueContextAction(issueContextMenu, `复制 Git 提交命令（${rows.length}）`, "copy-commit", rows);
     if (rows.length === 1) {
       addIssueContextAction(issueContextMenu, "导出 Issue PDF", "export-pdf", [row]);
